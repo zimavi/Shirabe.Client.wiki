@@ -4,7 +4,17 @@ Shirabe is built so that your music and your notes stay yours. This page says wh
 
 ## Where things are
 
-Everything lives in one folder: `%LOCALAPPDATA%\Shirabe` (type that into the Explorer address bar).
+Everything lives in one folder:
+
+| System | Folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Shirabe` (type that into the Explorer address bar) |
+| Linux | `~/.local/share/Shirabe` |
+| macOS | `~/Library/Application Support/Shirabe` |
+
+> **Windows, before you uninstall:** an app installed for you only is installed into that same folder. Uninstalling can
+> delete your library and settings. Copy `library.db`, `settings.json`, `artwork\` and `themes\` somewhere else first.
+
 
 | What | File or folder |
 |---|---|
@@ -15,7 +25,7 @@ Everything lives in one folder: `%LOCALAPPDATA%\Shirabe` (type that into the Exp
 | Your own colour themes | `themes\` (see [[Settings]]) |
 
 Want to keep a second library, for example to try things out? Set the environment variable `SHIRABE_LIBRARY_DB` to a path
-like `D:\Test\library.db` before starting Shirabe. Settings and themes then live next to that file.
+like `D:\Test\library.db` (any path on Linux and macOS) before starting Shirabe. Settings and themes then live next to that file.
 
 ## What a scan does
 
@@ -52,7 +62,7 @@ from everything that comes from files or from other people:
 
 ## Things that touch the internet
 
-Almost nothing, and each is a switch in [[Settings]] under *Connections*:
+Little, and all of it optional. The switches are in [[Settings]] under *Connections*:
 
 - **Linked covers.** A song's metadata can point to a cover picture on a website. If you allow it, Shirabe downloads that
   picture the first time the song is shown, checks it, and keeps a copy in `artwork\`. The website can see that someone
@@ -60,6 +70,10 @@ Almost nothing, and each is a switch in [[Settings]] under *Connections*:
 - **Cover lookup for Discord.** Only if the Discord status is on: sends the artist and album *names* (never files) to Apple's
   public iTunes search to find a cover picture for the card.
 - **Discord.** The status itself only talks to the Discord program on your computer.
-- The first build downloads the audio engine from its website.
+- **Last.fm.** Nothing is sent unless you connect an account. Then, while scrobbling is on, the artist, title, album, length
+  and start time of what you play go to Last.fm. The sign-in is kept in the system's secure storage, never in a file.
+- **Update check.** At startup Shirabe asks GitHub for the newest version. On by default. Nothing is downloaded until you
+  press *Update*.
+- Building from source downloads the audio engine from its website.
 
-There are no accounts and nothing is uploaded.
+Shirabe itself has no accounts, and your music and library are never uploaded.

@@ -1,6 +1,6 @@
 # Dev: Testing
 
-Shirabe is built so that most of it can be tested **without a window, a sound card or a real music folder**. There are 600+
+Shirabe is built so that most of it can be tested **without a window, a sound card or a real music folder**. There are 700+
 tests and they run in well under a minute.
 
 ## Running
@@ -84,6 +84,11 @@ Assert.SkipUnless(IsBassAvailable(), "The BASS native library is missing, see na
 ```
 
 The engine is started on BASS's "no sound" device, so tests make no noise.
+
+## Tests tied to a platform
+
+`WindowsSecretStoreTests` and `LinuxSecretStoreTests` use the system's real secure storage. The Linux one needs a keyring
+running. Nothing runs the tests in CI yet, so run them yourself on the platform your change touches.
 
 ## A test that redirects the console
 

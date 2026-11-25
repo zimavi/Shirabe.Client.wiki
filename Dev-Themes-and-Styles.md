@@ -84,7 +84,9 @@ Icons are vector paths in `Styles/Icons.axaml`, drawn on a 24 by 24 grid:
 ```
 
 and used with `<PathIcon Data="{DynamicResource Icon.Lyrics}" />`, which takes the text colour. To add one, add a
-`StreamGeometry` with an `Icon.` key. Keep icons simple and filled, like the existing ones.
+`StreamGeometry` with an `Icon.` key. Keep icons simple and filled, like the existing ones. Settings pages name theirs `Icon.Settings.<Page>`.
+
+The app icon and installer artwork are separate: `packaging/art/make_art.py` draws them.
 
 ## Motion
 

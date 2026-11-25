@@ -10,6 +10,27 @@ so close them to reach everything.)
 
 - **Resume last session**: when Shirabe starts, bring back the last song (paused, where you left it), the volume, shuffle
   and repeat. Turn it off to start fresh every time.
+- **Keep running in the tray**: closing the window hides it and the music plays on; the tray icon brings it back, and
+  **Quit** there ends the app. Off, closing the window quits. On by default on Windows and macOS, off on Linux, where some
+  desktops have no system tray.
+- **Language**: the system's language or one you pick. Translations are incomplete; the rest stays English.
+
+## Audio
+
+- **Output device**: the speakers or headphones Shirabe plays through, with what the device and the current file are
+  running at. If the chosen device is missing, the system default plays.
+- **Playback speed control** (off by default): adds a speed button beside the volume slider, with *Slowed*, *Normal*,
+  *Sped up* and a 0.5x to 2x slider. Off, songs play at normal speed.
+- **Keep pitch**: change the speed without changing the pitch. Off, faster also sounds higher (the nightcore effect).
+  On macOS see the lyrics note in [[Troubleshooting]].
+- **Reverb**: the echo of a room.
+- **Equalizer** (off by default): ten bands, up to 12 dB either way, with a reset.
+- **Volume normalization**: *Off*, *By song* or *By album*, from the ReplayGain tags in your files. Files without them play
+  as they are.
+- **Exponential volume curve**: finer control at low volumes.
+- **Volume scroll step**: how far one notch of the mouse wheel moves the volume.
+
+Keep pitch, reverb and the equalizer need the BASS_FX library; without it they are greyed out.
 
 ## Appearance
 
@@ -20,8 +41,8 @@ so close them to reach everything.)
 
 ### Your own theme
 
-A theme is a small JSON file. Put it in the `themes` folder in `%LOCALAPPDATA%\Shirabe` (make the folder if it is not there)
-and restart Shirabe. It appears in the theme list.
+A theme is a small JSON file. Put it in the `themes` folder inside Shirabe's data folder (see
+[[Your Library and Your Data]]; make `themes` if it is not there) and restart Shirabe. It appears in the theme list.
 
 ```json
 {
@@ -57,6 +78,24 @@ See [[Lyrics]] for what these do.
 - **Break markers**
 - **Highlight delay**
 
+## Shortcuts
+
+Pick a row and press the new key. **Esc** cancels, **Backspace** removes the shortcut, and a key that is already used is
+refused. **Reset all shortcuts** brings back these:
+
+| Action | Windows and Linux | macOS |
+|---|---|---|
+| Play or pause | not set | not set |
+| Seek back / forward 5 seconds | Left / Right | Left / Right |
+| Previous / next song | Ctrl+Left / Ctrl+Right | Cmd+Left / Cmd+Right |
+| Volume up / down | Ctrl+Up / Ctrl+Down | Cmd+Up / Cmd+Down |
+| Mute, shuffle, repeat | M, S, R | M, S, R |
+| Lyrics / queue | Ctrl+L / Ctrl+Q | Cmd+L / Cmd+U |
+| Home, Songs, Studio | Ctrl+1, 2, 3 | Cmd+1, 2, 3 |
+| Settings | Ctrl+, | Cmd+, |
+
+**Esc** also closes the lyrics or queue panel. The keyboard's media keys work while the Shirabe window is active.
+
 ## Connections
 
 - **Show what I'm listening to** (Discord): shows the song as a "Listening to" card on your Discord profile while it plays,
@@ -66,3 +105,16 @@ See [[Lyrics]] for what these do.
   artist and album *names* only). If the song's own metadata names a cover, that is used instead.
 - **Download linked artwork**: if a song's metadata points to a cover on a website, Shirabe downloads it when the song is
   shown and keeps a copy. The website can see that someone looked. On by default.
+- **Last.fm**: **Connect** opens Last.fm's website, where you allow access; Shirabe never sees your password. While
+  connected, **Scrobble what I play** sends the artist, title, album, length and start time of songs you play, and a short
+  message in the title bar says how each scrobble went. A song counts if it is longer than 30 seconds and you have heard
+  half of it or four minutes. Dropped files and songs without a real artist and title tag are skipped. A scrobble that
+  fails (offline, for instance) is not retried later. If a sign-in cannot be stored securely (always the case on macOS for
+  now) you sign in again after each start. Release downloads include Last.fm; builds made without an API key do not.
+- **Check for updates**: at startup, asks GitHub whether a newer version is out. In versions after 0.2.0-beta.2, a copy
+  installed with the Windows installers, as an AppImage in a folder you can write to, or from the macOS `.dmg` into
+  Applications can then **Update** and restart by itself (stable releases only). Other copies are told about the release.
+
+## About
+
+Version and build (click to copy them into a bug report), licence, links and the components Shirabe is built with.

@@ -64,6 +64,8 @@ the lyrics it shows came from ("Lyrics beside the song: Some Song.ttml").
 ## Good to know
 
 - Lyrics are looked up only while the panel is open.
+- **macOS:** with *Playback speed control* on and *Keep pitch* off, lyrics have been seen out of sync almost all the time.
+  The cause is not yet known; turn Keep pitch on, or speed control off.
 - Translations in a TTML file are ignored for now, and there is no online lyrics source yet.
 - Shirabe cannot tell you whether you are allowed to use a given set of lyrics. That is up to whoever made the file.
 

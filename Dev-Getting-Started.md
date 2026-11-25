@@ -3,7 +3,8 @@
 ## What you need
 
 - The **.NET 10 SDK**.
-- Windows is the only platform the app has been run on. Everything except playback tests should build anywhere.
+- Windows, Linux or macOS. The app runs on all three; most development and testing happens on Windows.
+- On Linux, `fontconfig` to run it, and `libsecret` with a keyring if you want the Last.fm sign-in to be kept.
 - An IDE you like (Rider and Visual Studio both work), or just a terminal.
 
 ## Build, run, test
@@ -25,10 +26,15 @@ dotnet test --filter-class "*LyricsViewModelTests"
 
 ### The native audio library
 
-The BASS library is not in git. **The build downloads the one for your platform** the first time it is missing and puts
-it in `native/<platform>/`; a small file, `build/BassNative.props`, then copies it next to the app. If you are offline you
+The BASS libraries (BASS and its BASS_FX add-on) are not in git. **The build downloads the ones for your platform** the
+first time they are missing and puts them in `native/<platform>/`; a small file, `build/BassNative.props`, then copies it next to the app. If you are offline you
 get a warning and the app says "could not start the audio engine"; the tests that need sound are skipped. Details are in
 `native/README.md`.
+
+### Last.fm keys
+
+A build without an API key has no Last.fm. To include it, copy `build/Secrets.local.props.example` to
+`build/Secrets.local.props` (git-ignored) and fill in your own key and shared secret. Both end up inside the built app.
 
 ## The folders
 
@@ -39,10 +45,11 @@ get a warning and the app says "could not start the audio engine"; the tests tha
 | `Shirabe.Audio` | `BassAudioPlayer`: playback. |
 | `Shirabe.Library` | `LocalLibrary`: SQLite, scanning, tag reading, lyrics from files. |
 | `Shirabe.Client` | The UI: view models, views, styles, services (settings, themes, Discord). |
-| `Shirabe.Client.Desktop` | A tiny program that starts the UI on a desktop. |
+| `Shirabe.Client.Desktop` | A tiny program that starts the UI on a desktop, and self-update (`VelopackUpdater`). |
 | `Shirabe.Tests` | xunit tests. |
 | `build/` | MSBuild helpers. |
 | `native/` | Downloaded audio libraries (git-ignored). |
+| `packaging/` | Icons, installer art and the Linux and macOS package definitions. |
 
 (There are folders for Android, iOS and the browser, but they are not part of the solution and nothing has been run on them.)
 
@@ -68,7 +75,8 @@ A double-clicked `Shirabe.exe` has no console. Run it from your IDE or `dotnet r
 
 ## Where the app keeps its data
 
-`%LOCALAPPDATA%\Shirabe` (database, settings, session, themes, cover cache). To use another place, set the environment
+`%LOCALAPPDATA%\Shirabe` on Windows, `~/.local/share/Shirabe` on Linux, `~/Library/Application Support/Shirabe` on
+macOS (database, settings, session, themes, cover cache). To use another place, set the environment
 variable `SHIRABE_LIBRARY_DB` to a path like `D:\Scratch\library.db` before starting; settings and themes follow it.
 
 ## Next

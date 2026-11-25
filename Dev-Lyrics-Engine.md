@@ -98,6 +98,12 @@ Please read these before changing the fill or the timing.
 - **BASS reports the position being played, a few tens of milliseconds before the sound leaves the device.** That is what the
   *Highlight delay* setting is for.
 
+### Open: macOS drift at changed speed
+
+On one Mac, lyrics were out of sync almost all the time with playback speed control on and **Keep pitch off** (the engine
+changes only the sample rate then, see [[Dev Playback]]). Not reproduced elsewhere or investigated yet. Start by checking
+what `IAudioPlayer.Position` reports there against what is heard.
+
 ## Adding a lyrics source
 
 Implement `ILyricsSource` (return `null` for "none", never throw to the caller). Today `MainViewModel` takes **one** source

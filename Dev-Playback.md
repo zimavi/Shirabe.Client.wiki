@@ -6,7 +6,8 @@ How a song gets from a file to your ears, and how the player bar stays in step w
 
 | Piece | Where | Job |
 |---|---|---|
-| `IAudioPlayer` | `Shirabe.Core/Playback` | What any engine must do: load, play, pause, stop, seek, release, volume, and tell you its state and position. No UI types. |
+| `IAudioPlayer` | `Shirabe.Core/Playback` | What any engine must do: load, play, pause, stop, seek, release, volume, speed, gain and effects, and tell you its state and position. No UI types. |
+| `IAudioOutput` | `Shirabe.Core/Playback` | Output devices, and what the device and the loaded file run at. |
 | `BassAudioPlayer` | `Shirabe.Audio` | The implementation, on [BASS](https://www.un4seen.com/) through ManagedBass. |
 | `IMediaSource`, `MediaSources`, `LocalFileSource` | `Shirabe.Core/Media` | Open a song's bytes as a stream, from a **URI**. Only `file:` addresses exist for now. |
 | `PlaybackQueue` | `Shirabe.Core/Playback` | The queue: natural order, shuffled order, repeat mode, next, previous, jump, add. Pure logic, no UI. |
@@ -41,6 +42,17 @@ changes. Anything that must react to "a song was loaded" (Discord presence, lyri
 - For anything that needs better than 100 ms (lyrics), read **`EnginePosition`** directly, on the display's frame clock. See
   [[Dev Lyrics Engine]].
 
+## Speed, effects and loudness
+
+- **Speed** (`IAudioPlayer.Speed`, 0.5 to 2). `Position` and `Duration` stay in the song's own time, so seeking and lyrics
+  need no conversion. With `KeepPitch` off, the engine only changes the stream's sample rate. With it on, it inserts a BASS_FX
+  tempo stage, remaking the stream at the same position (a tiny gap). The stage is only there when needed because it alters
+  samples slightly even at 1x.
+- **Reverb and equalizer** are BASS_FX effects. `SupportsEffects` is false when the library is missing, and the UI greys
+  them out.
+- **Normalization** is `IAudioPlayer.Gain`, worked out from ReplayGain tags when a song loads. It never boosts past the peak.
+- Effect changes are heard after BASS's buffer, about half a second.
+
 ## Letting go of a file
 
 An open song is an open file, and Windows will not let anything write to a file that is open. The Studio's *Write into the
@@ -68,10 +80,12 @@ They are created in `App.axaml.cs` and subscribe in their constructors:
 - `DiscordPresence`: sets the Discord card on `IsPlaying`, repeat, seek and `TrackLoaded`.
 - `LinkedCovers`: downloads a song's linked cover when the song is loaded.
 - `Appearance`: reads the cover to tint the accent.
+- `Scrobbler`: ticked once a second; `ScrobbleTracker` (Core) decides when a listen counts, and the result shows in the
+  title bar.
 
 ## Adding to the engine
 
-New playback features (crossfade, equalizer, speed) belong on `IAudioPlayer` first, with `BassAudioPlayer` as one
+New playback features (crossfade, gapless) belong on `IAudioPlayer` first, with `BassAudioPlayer` as one
 implementation and `FakeAudioPlayer` (in the tests) updated so every test still compiles. Keep BASS out of `Shirabe.Core` and out
 of the UI.
 

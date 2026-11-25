@@ -8,7 +8,7 @@ that next to the listening, and to stay out of your way while it does.
 It works fully offline on your own files. No account, no server.
 
 > Shirabe is young. It works and it is used every day, but parts are missing and things still change.
-> It has only been run on Windows so far.
+> It runs on Windows, Linux and macOS; Windows gets the most testing.
 
 ## I just want to use it
 
@@ -16,7 +16,7 @@ It works fully offline on your own files. No account, no server.
 2. [[Your Library and Your Data]]: what Shirabe keeps, where, and what it never touches.
 3. [[Lyrics]]: follow along, word by word.
 4. [[Song Details and Studio]]: see what is inside a song, add your own information to it.
-5. [[Settings]]: themes, the accent colour, Discord, lyrics options.
+5. [[Settings]]: sound, themes, keyboard shortcuts, Discord, Last.fm, updates.
 6. [[Troubleshooting]]: when something does not work.
 
 ## I am curious about the metadata format
@@ -40,5 +40,7 @@ quickly: how it is built, how to add a setting, how the lyrics engine works, how
 | Scanning folders, the songs list, queue, shuffle, repeat | Albums, artists and playlists pages |
 | Synced lyrics with word-by-word fill (`.lrc`, `.ttml`) | Online lyrics, translations |
 | Song properties, your own fields, Studio | Editing the title, artist and album themselves |
-| Themes, cover-coloured accent, Discord status | A server, accounts, sharing |
+| Playback speed, reverb, equalizer, volume normalization | Gapless playback, crossfade |
+| Themes, cover-coloured accent, keyboard shortcuts, partly translated interface | Light themes |
+| Discord status, Last.fm scrobbling, self-update | A server, accounts, sharing |
 | Writing richer info next to a song or into its tags | The timeline that changes the display during a song |

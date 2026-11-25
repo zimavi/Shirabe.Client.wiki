@@ -30,7 +30,9 @@ For example, the UI talks to `IAudioPlayer`, not to BASS; to `ILibrary` and `IDo
 
 | Interface | What it is for | Today's implementation |
 |---|---|---|
-| `IAudioPlayer` | Load, play, pause, seek, release | `BassAudioPlayer` (Audio) |
+| `IAudioPlayer` | Load, play, pause, seek, release, speed and effects | `BassAudioPlayer` (Audio) |
+| `IAudioOutput` | List and choose output devices | `BassAudioPlayer` (Audio) |
+| `IReplayGainSource` | Loudness tags of a song | `ReplayGainReader` (Library) |
 | `IMediaSource` / `MediaSources` | Open a song's bytes as a stream (a file now, maybe a URL later) | `LocalFileSource` |
 | `ILibrary` | The list of songs | `LocalLibrary` |
 | `IFolderScanner` | Scan a folder into the library | `LocalLibrary` |
@@ -39,6 +41,9 @@ For example, the UI talks to `IAudioPlayer`, not to BASS; to `ILibrary` and `IDo
 | `IDocumentStore` | Documents with a song: read, apply, write to a file | `LocalLibrary` |
 | `IArtworkLinks` | Download a linked cover | `LocalLibrary` |
 | `ILyricsSource` | Find lyrics for a song | `LocalLyricsSource` (Library) |
+
+The client has a few interfaces of its own in `Services`, for things that differ by platform or build: `ISecretStore`
+(Windows Credential Manager, Linux Secret Service, nothing on macOS yet), `IReleaseSource` and `ISelfUpdater` (updates).
 
 `LocalLibrary` is one class in several files (`LocalLibrary.cs`, `.Metadata.cs`, `.Documents.cs`, `.Artwork.cs`) that implements
 several of these interfaces, because they all work on the same database.
@@ -51,9 +56,11 @@ There is **no dependency injection container**. One method builds the app: `Shir
 2. `CreateMainViewModel` creates the audio engine and the `PlayerViewModel`, opens the `LocalLibrary` (if it cannot be
    opened, the player still works), and builds the `SongsViewModel` and the `MainViewModel`.
 3. `Appearance` applies the theme. The window is created with the `MainViewModel` as its data context.
-4. Optional services subscribe to the player and to the settings: `DiscordPresence`, `LinkedCovers`, `SessionStore`.
+4. Optional services subscribe to the player and to the settings: `DiscordPresence`, `LinkedCovers`, `SessionStore`, and
+   `Scrobbler` (only in builds with a Last.fm key). `UpdateNotifier` asks once at startup, using the release source the
+   desktop head provides.
 
-If you want to know "who creates X?", look there first. It is about 200 lines and reads top to bottom.
+If you want to know "who creates X?", look there first. It reads top to bottom.
 
 A few services are created and then forget about: `_ = new LinkedCovers(playerViewModel, settings, library)`. They subscribe to
 events in their constructor and live as long as the player does.

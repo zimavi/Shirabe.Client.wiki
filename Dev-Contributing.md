@@ -53,6 +53,22 @@ These come from the project brief (`CLAUDE.md`) and show up in review.
   the person can read. Do not catch everything to keep quiet.
 - Bindings are compiled (`x:DataType`); colours are tokens; new animations go under `.motion`.
 
+## Texts and translations
+
+- Every text the person reads is a key in `Shirabe.Client/Resources/Strings.resx` (`Area_Name`) with a translator comment.
+- Use `{0}` placeholders, and do not count nouns ("In the library: 5", not "5 songs"): `.resx` has no plural forms.
+- Leave the other `Strings.*.resx` files alone; they come from Crowdin (`crowdin.yml`).
+- Some screens (properties, Studio) still have English typed into them; moving those over is welcome.
+
+## Releasing (maintainers)
+
+1. Edit `version.txt`, the only place the version lives.
+2. Tag `v<version>`. `.github/workflows/release.yml` builds the Windows, Linux and macOS packages and publishes the GitHub
+   release (a pre-release if the version has a `-`). "Run workflow" by hand builds without publishing.
+3. A tagged build needs the repository secrets `LASTFM_API_KEY` and `LASTFM_API_SECRET`.
+
+Package managers that cannot let the app replace itself can build with `-p:SelfUpdate=false`.
+
 ## Tests
 
 Logic gets tests; so does every bug fix (one that fails without the fix). See [[Dev Testing]]. A change is not done when it
@@ -72,6 +88,7 @@ compiles; it is done when you have looked at it working.
 - [ ] I tried it in the app on a scratch library, not my own music.
 - [ ] No user data can be lost or overwritten by this (scan, import, migration, write).
 - [ ] Anything that touches the network is optional and explained.
+- [ ] New texts are in `Strings.resx` with a translator comment.
 - [ ] The docs that describe it are updated (this wiki, `README.md`, comments).
 - [ ] I said what is not done or not tested.
 

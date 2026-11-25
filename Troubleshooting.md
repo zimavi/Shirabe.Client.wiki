@@ -1,16 +1,49 @@
 # Troubleshooting
 
+## macOS will not open the app
+
+Shirabe is not signed by a registered developer. Try to open it once, then go to **System Settings → Privacy & Security**
+and press **Open Anyway**.
+
+If macOS says the app is **damaged** (releases up to 0.2.0-beta.2 may), and you downloaded it from the
+[releases page](https://github.com/zimavi/Shirabe.Client/releases), run this in Terminal:
+
+```
+xattr -dr com.apple.quarantine /Applications/Shirabe.app
+```
+
+## Lyrics are out of sync on macOS
+
+Seen with *Playback speed control* on and *Keep pitch* off. The cause is not yet known. Turn **Keep pitch** on, or turn
+speed control off (*Settings → Audio*).
+
+## The window disappeared, or there is no tray icon (Linux)
+
+Many Linux desktops have no system tray (GNOME needs the AppIndicator extension, and some shells do not show it). Turn
+*Settings → General → Keep running in the tray* off, which is the default on Linux, so closing the window quits.
+
+## Keep pitch, reverb or the equalizer are greyed out
+
+The BASS_FX library could not be loaded. Release downloads include it; if you built from source, see `native/README.md`.
+
+## Last.fm asks me to sign in every time
+
+Shirabe keeps the sign-in only in the system's secure storage. On Linux that needs `libsecret` and an unlocked keyring (such
+as GNOME Keyring). On macOS it is not saved yet.
+
 ## "Could not start the audio engine"
 
 Shirabe plays sound through the BASS library, which is not stored in the repository. The first build downloads it from its
 website into the `native` folder. If you were offline or the download was blocked, you get this message instead of sound.
 
-Fix: connect to the internet and build again. Or put the file in yourself; the details are in `native/README.md`
+If you installed a release, please report it. If you built from source: connect to the internet and build again. Or put the file in yourself; the details are in `native/README.md`
 (for Windows: `bass.dll`, 64-bit, into `native/win-x64`).
 
 ## My folder shows no songs
 
 - Only these types are scanned: mp3, flac, ogg, oga, opus, wav, m4a, aac, wma, aiff, aif.
+- A song can be listed and still not play: which formats the audio engine handles differs by system (the extra BASS
+  add-ons, for Opus and AAC for instance, are not included).
 - A file that is not really audio, or is damaged, is skipped. The scan message says how many "could not be read".
 - A song whose file was moved or deleted stays in the library marked as missing and disappears from the list. Add the folder
   again to find it in its new place.
@@ -59,5 +92,6 @@ is not affected.
 
 ## I need more information
 
-Run Shirabe from your IDE or with `dotnet run` in a **Debug** build. Every exception, and everything the tag reader complains
+Report problems on [GitHub](https://github.com/zimavi/Shirabe.Client/issues); *Settings → About* has the version to
+mention. To see errors yourself, run Shirabe from your IDE or with `dotnet run` in a **Debug** build. Every exception, and everything the tag reader complains
 about, is written to the console there. See [[Dev Getting Started]].

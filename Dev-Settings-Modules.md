@@ -10,9 +10,12 @@ AppSettings                  <- every setting is a property here; saved to setti
     ^
 SettingsViewModel            <- the list of pages and the one that is open
     |-- GeneralSettingsViewModel      (a SettingsPageViewModel)
+    |-- AudioSettingsViewModel
     |-- AppearanceSettingsViewModel
     |-- LyricsSettingsViewModel
-    '-- ConnectionsSettingsViewModel
+    |-- ShortcutsSettingsViewModel
+    |-- ConnectionsSettingsViewModel
+    '-- AboutViewModel
 ```
 
 Each page view model is shown by a view with the matching name (`LyricsSettingsViewModel` is shown by `LyricsSettingsView`; see
@@ -44,10 +47,12 @@ That is the whole persistence story:
 In the page's view, bind through the page's `Settings` property:
 
 ```xml
-<views:SettingRow Title="Text size" Description="How large the lyrics are in the lyrics panel.">
+<views:SettingRow Title="{loc:T Lyrics_TextSize}" Description="{loc:T Lyrics_TextSizeDescription}">
     <Slider Minimum="12" Maximum="32" Value="{Binding Settings.LyricsTextSize, Mode=TwoWay}"
-            AutomationProperties.Name="Lyrics text size" />
+            AutomationProperties.Name="{loc:T Lyrics_TextSizeName}" />
 </views:SettingRow>
+
+The texts are keys of `Resources/Strings.resx`, each with a translator comment (`xmlns:loc="using:Shirabe.Client.Localization"`).
 ```
 
 A `ToggleSwitch` with `IsChecked="{Binding Settings.SomeFlag}"` is the usual control for a yes/no setting. A value text next
@@ -91,7 +96,8 @@ Say you want a **Playback** page.
 
 ```csharp
 public sealed class PlaybackSettingsViewModel(AppSettings settings)
-    : SettingsPageViewModel("Playback", "Crossfade and output")      // title, one-line description for the list
+    // keys of Strings.resx for the title and the one-line description, then an icon from Styles/Icons.axaml
+    : SettingsPageViewModel("Playback_Title", "Playback_Description", "Icon.Settings.Playback")
 {
     public AppSettings Settings { get; } = settings;
 }
@@ -104,9 +110,10 @@ public sealed class PlaybackSettingsViewModel(AppSettings settings)
 ```xml
 <UserControl ... x:Class="Shirabe.Client.Views.PlaybackSettingsView" x:DataType="vm:PlaybackSettingsViewModel">
     <StackPanel Spacing="6">
-        <TextBlock Classes="section" Text="CROSSFADE" />
-        <views:SettingRow Title="Crossfade" Description="Blend the end of a song into the next.">
-            <ToggleSwitch IsChecked="{Binding Settings.CrossfadeEnabled}" AutomationProperties.Name="Crossfade" />
+        <TextBlock Classes="section" Text="{loc:T Playback_SectionCrossfade}" />
+        <views:SettingRow Title="{loc:T Playback_Crossfade}" Description="{loc:T Playback_CrossfadeDescription}">
+            <ToggleSwitch IsChecked="{Binding Settings.CrossfadeEnabled}"
+                          AutomationProperties.Name="{loc:T Playback_Crossfade}" />
         </views:SettingRow>
     </StackPanel>
 </UserControl>
@@ -123,10 +130,10 @@ In `SettingsViewModel`'s constructor:
 Pages =
 [
     new GeneralSettingsViewModel(settings),
-    new AppearanceSettingsViewModel(settings, themes),
-    new LyricsSettingsViewModel(settings),
+    new AudioSettingsViewModel(settings, output, player),
     new PlaybackSettingsViewModel(settings),          // <- here
-    new ConnectionsSettingsViewModel(settings),
+    new AppearanceSettingsViewModel(settings, themes),
+    // ... Lyrics, Shortcuts, Connections, About
 ];
 ```
 
@@ -134,7 +141,8 @@ The order here is the order in the list. Done: the list shows it, picking it sho
 
 ### 4. Update the test that lists the pages
 
-`SettingsViewModelTests` checks the titles in order. Add yours there.
+`SettingsViewModelTests` checks the titles in order. Add yours there. Other tests there check that every page has a view
+and names an icon that exists, and `LocalizationTests` that every key used exists.
 
 ## Things to keep in mind
 

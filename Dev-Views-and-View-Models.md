@@ -91,6 +91,8 @@ public partial class ExampleView : UserControl
   Inside a `DataTemplate`, set `x:DataType` on the template too.
 - Colours come from `{DynamicResource ...Brush}` so themes work (see [[Dev Themes and Styles]]). Do not hard-code colours.
 - Prefer styles and classes (`Classes="quiet"`, `Classes="accent"`, `Classes="icon"`) over repeating properties.
+- Texts the person reads come from `Resources/Strings.resx`: `Text="{loc:T Area_Name}"` in XAML, `Loc.Get("Area_Name")`
+  in code (see [[Dev Contributing]]). The example above shows a binding; fixed texts are never typed into a view.
 - Give buttons an `AutomationProperties.Name`. It helps screen readers, and our UI-automation checks find controls by it.
 
 ## Pages, panels and overlays

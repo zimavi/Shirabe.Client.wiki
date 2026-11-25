@@ -4,19 +4,41 @@ This page takes you from nothing to music playing.
 
 ## What you need
 
-- Windows (it has only been run there so far).
-- The [.NET 10 SDK](https://dotnet.microsoft.com/download). Shirabe is built from source for now; there is no installer yet.
-- An internet connection **once**, the first time you build: Shirabe's audio engine (BASS) is downloaded from its own website.
+- **Windows** (64-bit), **Linux** (x86-64) or **macOS** (Apple silicon).
+- Nothing else: the downloads bring everything they need. (To build from source instead, see [[Dev Getting Started]].)
 
-## Run it
+## Install
 
-Open a terminal in the project folder and run:
+Download from the [releases page](https://github.com/zimavi/Shirabe.Client/releases). This wiki describes the current
+source, so some of it may be newer than the latest release.
 
-```
-dotnet run --project Shirabe.Client.Desktop
-```
+### Windows
 
-The first build takes a minute or two. After that it starts quickly.
+Run `Shirabe-win-Setup.exe`, or use `Shirabe-win.msi` if you prefer an installer with pages. The files are not signed, so
+Windows may show a SmartScreen warning: **More info → Run anyway**.
+
+> **Before you uninstall:** an app installed for you only (not for all users) shares its folder with your library.
+> Uninstalling can delete both. Copy `%LOCALAPPDATA%\Shirabe` somewhere else first.
+
+### Linux
+
+| File | How |
+|---|---|
+| `Shirabe.AppImage` | `chmod +x Shirabe.AppImage`, then run it |
+| `.deb` | `sudo apt install ./Shirabe-<version>-linux-x64.deb` |
+| `.rpm` | `sudo dnf install ./Shirabe-<version>-linux-x64.rpm` |
+| `.tar.gz` | Unpack it and run `Shirabe/Shirabe` |
+
+The `.deb` and `.rpm` pull in `fontconfig` and `libsecret`. With the other two, have them installed yourself (most desktops
+do). `libsecret` and a keyring are only needed to remember a Last.fm sign-in.
+
+### macOS
+
+1. Open `Shirabe-osx-arm64.dmg` and drag **Shirabe** into **Applications**.
+2. Open it once. macOS blocks it, because the app is not signed by a registered developer.
+3. Go to **System Settings → Privacy & Security** and press **Open Anyway**. You only do this on the first launch.
+
+If macOS says the app is *damaged*, see [[Troubleshooting]].
 
 ## Add your music
 
@@ -33,11 +55,15 @@ marked as missing, and nothing you wrote yourself is lost.
 - Hover over a song's cover and click the play button.
 - **Right-click** a song for *Play*, *Play next*, *Add to queue* and *Properties*.
 - The bar at the bottom has previous, play/pause, next, shuffle, repeat, the position slider and the volume
-  (click the speaker to mute, scroll over the slider to change it one percent at a time).
-- The queue button (bottom right) shows what is coming up. The speech-bubble button next to it shows the [[Lyrics]].
+  (click the speaker to mute, scroll over the slider to change it; the step is in [[Settings]]).
+- The queue button on the right shows what is coming up. The speech-bubble button next to it shows the [[Lyrics]].
+- Keyboard shortcuts move you around and control playback; see and change them in [[Settings]].
 
 Shirabe remembers the last song, its position, the volume, shuffle and repeat, and brings them back the next time you start it
 (you can turn that off in [[Settings]]).
+
+On Windows and macOS, closing the window leaves Shirabe playing in the tray; **Quit** from the tray icon ends it. On Linux
+closing the window quits. Either can be changed in [[Settings]].
 
 ## Other ways to play something
 
@@ -48,5 +74,5 @@ Shirabe remembers the last song, its position, the volume, shuffle and repeat, a
 ## Next
 
 - [[Lyrics]]: put words next to your songs.
-- [[Settings]]: pick a theme.
+- [[Settings]]: pick a theme, tune the sound.
 - [[Your Library and Your Data]]: where everything is kept.

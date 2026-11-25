@@ -40,6 +40,7 @@ Two groups of tables are worth keeping apart in your head:
 | `LocalLibrary.Artwork.cs` | Downloading linked covers (`IArtworkLinks`) |
 | `TagReader.cs` | The **only** place that uses ATL (tags, covers, lyrics in tags, writing the `SHIRABE_METADATA` tag) |
 | `ArtworkCache.cs` | Cover files, named by the hash of their content |
+| `ReplayGainReader.cs` | A song's ReplayGain tags, for volume normalization |
 | `LocalLyricsSource.cs` | Lyrics from files next to a song and from tags (see [[Dev Lyrics Engine]]) |
 
 Keeping ATL inside `TagReader` means the tag library could be swapped without touching anything else.
@@ -83,7 +84,7 @@ This is where to be most careful, because the file is a person's data.
 
    ```
    dotnet tool install --global dotnet-ef        # once
-   dotnet ef migrations add AddSomething --project Shirabe.Library
+   dotnet ef migrations add AddSomething --project Shirabe.Library --output-dir Migrations
    ```
 
    (`DesignTimeDbContextFactory` exists only for this command; it points at a throwaway `design-time.db`.)
