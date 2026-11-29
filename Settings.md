@@ -91,7 +91,7 @@ refused. **Reset all shortcuts** brings back these:
 | Volume up / down | Ctrl+Up / Ctrl+Down | Cmd+Up / Cmd+Down |
 | Mute, shuffle, repeat | M, S, R | M, S, R |
 | Lyrics / queue | Ctrl+L / Ctrl+Q | Cmd+L / Cmd+U |
-| Home, Songs, Studio | Ctrl+1, 2, 3 | Cmd+1, 2, 3 |
+| Home, Songs, Albums, Studio | Ctrl+1, 2, 3, 4 | Cmd+1, 2, 3, 4 |
 | Settings | Ctrl+, | Cmd+, |
 
 **Esc** also closes the lyrics or queue panel. The keyboard's media keys work while the Shirabe window is active.

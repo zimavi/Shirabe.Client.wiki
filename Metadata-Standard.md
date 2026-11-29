@@ -3,8 +3,8 @@
 > **Status: draft.** Anything may change until 1.0. Want the friendly version first? Read [[Metadata Format in Plain Words]].
 > The reasons behind each rule, and the questions still open, are on [[Metadata Design Decisions]].
 >
-> **What is implemented.** The `Shirabe.Metadata` project of the client is a reference implementation in C# (reading,
-> checking and writing documents); Shirabe's Studio, song properties and library use it. Sections 1 to 7 and 9 to 13 are in
+> **What is implemented.** [Shirabe.Metadata](https://github.com/zimavi/Shirabe.Metadata) is a reference implementation in C#
+> (reading, checking and writing documents); Shirabe's Studio, song properties and library use it. Sections 1 to 7 and 9 to 13 are in
 > use, except that personal documents do not yet change what the songs list shows (section 10.3 is applied to the canonical
 > and community layers and the file's tags). **Section 8, the presentation timeline, is specified but no player shows it yet.**
 

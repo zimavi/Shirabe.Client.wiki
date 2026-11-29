@@ -40,7 +40,6 @@ A build without an API key has no Last.fm. To include it, copy `build/Secrets.lo
 
 | Folder | What lives there |
 |---|---|
-| `Shirabe.Metadata` | The metadata format: documents, validation, templates. No dependencies. |
 | `Shirabe.Core` | Interfaces and small shared types: `IAudioPlayer`, `ILibrary`, `ILyricsSource`, ... |
 | `Shirabe.Audio` | `BassAudioPlayer`: playback. |
 | `Shirabe.Library` | `LocalLibrary`: SQLite, scanning, tag reading, lyrics from files. |
@@ -50,6 +49,9 @@ A build without an API key has no Last.fm. To include it, copy `build/Secrets.lo
 | `build/` | MSBuild helpers. |
 | `native/` | Downloaded audio libraries (git-ignored). |
 | `packaging/` | Icons, installer art and the Linux and macOS package definitions. |
+
+The metadata format (documents, validation, templates) is the NuGet package
+[Shirabe.Metadata](https://github.com/zimavi/Shirabe.Metadata), developed in its own repository.
 
 (There are folders for Android, iOS and the browser, but they are not part of the solution and nothing has been run on them.)
 

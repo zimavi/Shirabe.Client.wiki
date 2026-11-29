@@ -5,7 +5,7 @@ The big picture in five minutes.
 ## The projects and who may know about whom
 
 ```
-Shirabe.Metadata          (the metadata format; knows nothing about the others)
+Shirabe.Metadata          (the metadata format; a NuGet package from its own repository)
         ^
 Shirabe.Core              (interfaces and small shared types)
    ^        ^        ^

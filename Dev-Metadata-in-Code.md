@@ -5,7 +5,10 @@ How the metadata format ([[Metadata Standard]]) is implemented, and where to put
 
 ## `Shirabe.Metadata`: the reference implementation
 
-A project with **no dependencies on the rest of Shirabe**. It could be used by another program.
+A library with **no dependencies on the rest of Shirabe**, in its own repository,
+[zimavi/Shirabe.Metadata](https://github.com/zimavi/Shirabe.Metadata). The client uses it as a NuGet package
+(version in `Directory.Packages.props`). To change it: change it there (the files and tests named below are in that
+repository), release a new version (set `version.txt`, push the tag `v<version>`), then raise the version here.
 
 | File | What it does |
 |---|---|
