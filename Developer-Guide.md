@@ -29,6 +29,8 @@ something" without reading the whole code first. Read the first two, then jump t
 | touch playback, the queue or the player bar | [[Dev Playback]] |
 | work on metadata documents, Studio or properties | [[Dev Metadata in Code]] |
 | work on lyrics | [[Dev Lyrics Engine]] |
+| write a plugin | [[Dev Writing Plugins]] |
+| change how plugins are loaded and gated | [[Dev Plugin Host]] |
 | write or run tests, or check a change in the real app | [[Dev Testing]] |
 | send a change | [[Dev Contributing]] |
 

@@ -85,6 +85,14 @@ That should not happen any more. If you see it, please report it with a screensh
 - The file is left as it was whenever writing fails. The message says so.
 - A read-only file cannot be written: change its properties, or use *Save as sidecar* instead.
 
+## A plugin does not work
+
+- Is it **switched on**, and did you allow what it needs? Everything starts off. See [[Plugins]].
+- Open its card in *Settings → Plugins* and read **Activity**: it says why the plugin failed or why Shirabe refused an answer.
+- *Could not start* or *Restart Shirabe to finish*: press **Reload**, or restart Shirabe. A plugin that stopped Shirabe from
+  starting is switched off at the next start.
+- If Shirabe misbehaves because of a plugin, start it with `--no-plugins` (safe mode), then remove the plugin.
+
 ## Settings look reset
 
 An unreadable `settings.json` is replaced by the defaults the next time you change something. Your library is separate and

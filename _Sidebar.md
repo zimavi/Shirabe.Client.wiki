@@ -9,6 +9,7 @@
 - [[Lyrics]]
 - [[Song Details and Studio]]
 - [[Settings]]
+- [[Plugins]]
 - [[Troubleshooting]]
 
 **Metadata format**
@@ -29,5 +30,7 @@
 - [[Dev Playback]]
 - [[Dev Metadata in Code]]
 - [[Dev Lyrics Engine]]
+- [[Dev Writing Plugins]]
+- [[Dev Plugin Host]]
 - [[Dev Testing]]
 - [[Dev Contributing]]

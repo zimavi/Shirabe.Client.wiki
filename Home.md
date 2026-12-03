@@ -17,7 +17,8 @@ It works fully offline on your own files. No account, no server.
 3. [[Lyrics]]: follow along, word by word.
 4. [[Song Details and Studio]]: see what is inside a song, add your own information to it.
 5. [[Settings]]: sound, themes, keyboard shortcuts, Discord, Last.fm, updates.
-6. [[Troubleshooting]]: when something does not work.
+6. [[Plugins]]: add-ons from other people, and what you let them do.
+7. [[Troubleshooting]]: when something does not work.
 
 ## I am curious about the metadata format
 
@@ -31,16 +32,17 @@ timeline of what to show while the song plays). It is plain JSON that any progra
 ## I want to work on Shirabe
 
 Welcome. The [[Developer Guide]] is a set of short articles that get you from "I cloned it" to "I changed something"
-quickly: how it is built, how to add a setting, how the lyrics engine works, how to test.
+quickly: how it is built, how to add a setting, how the lyrics engine works, how to test, how to write a plugin.
 
 ## Where things stand
 
 | Works today | Not yet |
 |---|---|
 | Scanning folders, the songs list, queue, shuffle, repeat | Albums, artists and playlists pages |
-| Synced lyrics with word-by-word fill (`.lrc`, `.ttml`) | Online lyrics, translations |
+| Synced lyrics with word-by-word fill (`.lrc`, `.ttml`) | Built-in online lyrics, translations |
 | Song properties, your own fields, Studio | Editing the title, artist and album themselves |
 | Playback speed, reverb, equalizer, volume normalization | Gapless playback, crossfade |
 | Themes, cover-coloured accent, keyboard shortcuts, partly translated interface | Light themes |
 | Discord status, Last.fm scrobbling, self-update | A server, accounts, sharing |
 | Writing richer info next to a song or into its tags | The timeline that changes the display during a song |
+| Plugins for lyrics, covers, metadata and playback | A plugin catalogue, plugins that run in a separate process |
