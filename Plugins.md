@@ -4,6 +4,7 @@ Plugins are add-ons that other people write. They can find lyrics and covers for
 through, show what is playing somewhere else, or control the player. Shirabe works fully without them, and none are installed
 by default.
 
+> [!WARNING]
 > **Plugins are not sandboxed.** A plugin runs inside Shirabe with the same access to your files and account as Shirabe
 > itself. The permissions described below control what Shirabe *lets* a plugin do. They cannot stop a plugin that wants to get
 > around them. Install only plugins from people you trust.
