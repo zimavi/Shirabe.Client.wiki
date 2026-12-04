@@ -3,6 +3,7 @@
 How to write a plugin for Shirabe. If you want to *use* plugins, read [[Plugins]]. If you want to change how Shirabe loads
 them, read [[Dev Plugin Host]].
 
+> [!NOTE]
 > **Status: experimental.** The contract is version `0.1`. While the major version is 0, every minor version may break it, and
 > Shirabe runs a plugin only when its `api` equals the host's exactly. Expect to update plugins.
 
