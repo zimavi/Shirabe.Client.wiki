@@ -5,9 +5,8 @@ through, show what is playing somewhere else, or control the player. Shirabe wor
 by default.
 
 > [!WARNING]
-> **Plugins are not sandboxed.** A plugin runs inside Shirabe with the same access to your files and account as Shirabe
-> itself. The permissions described below control what Shirabe *lets* a plugin do. They cannot stop a plugin that wants to get
-> around them. Install only plugins from people you trust.
+> **No sandbox is perfect, and not every plugin has to run in one.** The permissions and the sandbox described below limit what a
+> plugin can do. Still, install only plugins from people you trust.
 
 Everything is on one page: **Settings → Plugins**.
 
@@ -21,7 +20,8 @@ A plugin is a single `.shplugin` file.
 3. Press **Install**. The plugin is added but stays **off**.
 
 Installing a file of a plugin you already have is an update: the old version keeps running until you press **Reload**, and your
-earlier answers are kept.
+answers to the permissions are kept. If you had allowed it to run without a sandbox or with full access (below), Shirabe asks
+about that again.
 
 (Writing a plugin yourself? **Add developer folder...** loads it straight from its build folder. See [[Dev Writing Plugins]].)
 
@@ -46,9 +46,40 @@ each one. You can change any answer later, and it takes effect at once, even whi
 A plugin that was updated and now asks for something new loads with the answers it has, and the page marks it with **New
 permissions to review**. The new permission counts as *no* until you answer.
 
-The network permission covers what the plugin sends *through Shirabe*. Plugins can reach the network in other ways, and
-Shirabe cannot stop that. Only `https` servers are used. The one exception: if a plugin has a setting where you type your own
-server's address, you may use `http` for that server after a warning.
+In a sandbox, Shirabe is a plugin's only way to the network, so it reaches the servers you allow and no others. A cover a
+plugin points to is also fetched only from a server you allow it. Only `https` servers are used. The one exception: if a plugin
+has a setting where you type your own server's address, you may use `http` for that server after a warning.
+
+## How plugins are kept apart
+
+Each plugin runs in a program of its own, inside a **sandbox** made by your system: your files and the network are closed to it,
+apart from a folder of its own and what you allow. The plugin's card says how it runs.
+
+| Your system | The sandbox | What to know |
+|---|---|---|
+| Windows | An AppContainer | Nothing to install. The sandbox needs to read Shirabe's program folder, so Shirabe lets Windows' *ALL APPLICATION PACKAGES* read it. A plugin cannot start other programs and may use at most 512 MiB of memory. |
+| Linux | [bubblewrap](https://github.com/containers/bubblewrap) | The package `bubblewrap` must be installed. The `.deb` and `.rpm` packages require it; otherwise install it yourself. Ubuntu 24.04 and later may not let it work without an AppArmor profile. |
+| Linux, Flatpak | Flatpak's own sandbox | Nothing to install. A plugin that refuses to stop may keep running, still in its sandbox, after you switch it off or close Shirabe. |
+| macOS | None yet | Every plugin needs your permission to run without one. |
+
+A sandbox does not stop everything: a plugin can still keep your processor busy, use memory (outside Windows), fill its own folder,
+and send what it knows to a server you allowed. A flaw in your system's sandbox would also get past it.
+
+### When there is no sandbox
+
+A plugin that cannot be put in a sandbox **does not start**, and its card says why. If you trust it, **Run without a sandbox...**
+lets it, after a warning. It still runs apart from Shirabe, but nothing then holds it to its limits on your files and the
+network. Where a sandbox works, it is used anyway. **Require a sandbox again** takes your permission back.
+
+### Plugins that ask for full access
+
+Some plugins cannot work in a sandbox and ask to run **inside Shirabe**. Such a plugin can read and change your files, use the
+network and read the sign-ins Shirabe saved, **whatever the permissions say**, and it can crash Shirabe. Shirabe says so before
+you install it, and it **does not start** until you press **Allow full access...** on its card and confirm. **Withdraw full
+access** stops it again; Shirabe may need a restart to be rid of it.
+
+Both of these permissions belong to the files you installed: **installing another file of the plugin asks again.** A developer
+folder keeps your answer.
 
 ## What plugins are told
 
@@ -79,9 +110,9 @@ can answer the same question. Metadata is the exception: it asks all of them.
 
 ## Off, Reload and Remove
 
-- **Off** unloads the plugin. **Reload** unloads it and loads it again, for example to use an update. Shirabe tries to free the
-  plugin from memory completely. If a plugin keeps something running that it should have stopped, the page says **Restart
-  Shirabe to finish**, and that plugin cannot be switched on again until you do.
+- **Off** stops the plugin. **Reload** stops it and starts it again, for example to use an update. For a plugin with full access,
+  Shirabe has to free it from memory; if the plugin keeps something running that it should have stopped, the page says
+  **Restart Shirabe to finish**, and that plugin cannot be switched on again until you do. (For Flatpak, see the table above.)
 - **Remove** deletes the plugin from Shirabe. You are asked whether to also delete what it saved (its files and secrets, and the
   covers it found). A developer folder is never deleted.
 - Each plugin card has an **Activity** list: what the plugin wrote to its log, and why Shirabe refused one of its answers.
@@ -90,7 +121,9 @@ can answer the same question. Metadata is the exception: it asks all of them.
 ## When a plugin misbehaves
 
 - Every call to a plugin gets about ten seconds. A plugin that fails or takes too long simply has "nothing to offer".
-- A plugin that stopped Shirabe from starting is **switched off at the next start**.
+- A plugin that crashes does not take Shirabe with it (unless it has full access). Its card says what happened; press
+  **Reload** to start it again.
+- If Shirabe closes while a plugin is starting, that plugin is **switched off at the next start**.
 - Start Shirabe with `--no-plugins` for **safe mode**: nothing is loaded and nothing can be switched on until the next normal
   start. Use it if a plugin keeps causing trouble.
 

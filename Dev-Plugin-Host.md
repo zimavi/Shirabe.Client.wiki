@@ -9,39 +9,78 @@ How Shirabe loads and runs plugins, and how to add something new for them. If yo
 Shirabe.Plugins.Abstractions   (NuGet: the contract; the only assembly shared with plugins)
 Shirabe.Plugins.Packaging      (NuGet: plugin.json and .shplugin)
         ^
-Shirabe.PluginHost             (no UI: install, answers, loading, gating, guarded calls)
-        ^
-Shirabe.Client                 (the app: implements IPluginServices, shows the page, uses the providers)
+Shirabe.PluginHost             (no UI: install, answers, sandboxes, protocol, gating, guarded calls)
+        ^                  ^
+Shirabe.Client             Shirabe.PluginRunner   (the program one plugin runs in)
 ```
 
 The packages come from their own repository (see [[Dev Architecture]] for how `Shirabe.Metadata` is treated the same way).
 **`Shirabe.PluginHost` knows nothing about the UI or the player.** The app gives it what it needs through one interface,
-`IPluginServices`: secrets, the language, the log, notifications, the player and the queue.
+`IPluginServices`: secrets, the language, the log, notifications, the player and the queue. `Shirabe.Client.Desktop` references
+the runner so that publishing includes it.
 
 | In `Shirabe.PluginHost` | What it does |
 |---|---|
 | `PluginManager` | The one public entry point: install (`.shplugin` or developer folder), enable, disable, reload, remove, order. Remembers the answers in `plugins.json`. Exposes `LyricsProviders`, `CoverProviders` and `MetadataProviders`. |
-| `PluginRecord`, `PluginStateFile` | What `plugins.json` holds per plugin: enabled, permission answers, settings, secret names, server hosts, plain-http hosts, developer folder. |
-| `LoadedPlugin`, `PluginLoadContext` | One running plugin: its own collectible `AssemblyLoadContext`, its instance and its host object. |
-| `PluginHostApi` | The `IPluginHost` a plugin gets. Every member goes through the gate. |
+| `PluginRecord`, `PluginStateFile` | What `plugins.json` holds per plugin: enabled, permission answers, running without a sandbox, full access, settings, secret names, server hosts, plain-http hosts, developer folder. |
+| `RemotePlugin`, `LoadedPlugin` | One running plugin, behind `IRunningPlugin`: in a runner process, or (full access only) inside Shirabe. |
+| `Ipc/` | The protocol between Shirabe and a runner, and the web request broker. |
+| `Sandbox/` | `IPluginSandbox` and one implementation per kind of system: how a runner is started. |
+| `PluginLoadContext` | The collectible `AssemblyLoadContext` a plugin is loaded into, in either process. |
+| `PluginHostApi` | The `IPluginHost` side that does the work. Every member goes through the gate. |
 | `PluginGate`, `GatedHandler`, `EventPump` | The permission check, the `HttpClient` handler that checks hosts and redirects, and the per-plugin event queue. |
 | `PluginSettings` | Declared fields and their values. |
 | `GuardedProvider<T>` | A provider that is called only while allowed, off the caller's thread, with a timeout. |
+
+## Runner and protocol
+
+One runner process per plugin. **The runner is treated as hostile and enforces nothing**: every call it makes goes through the
+plugin's `PluginHostApi` in Shirabe, and so through the permission checks.
+
+- Messages are length-prefixed JSON frames over two inherited anonymous pipes, at most 1 MiB from the runner and 64 MiB from
+  Shirabe. The protocol is private, since the runner ships with the app. Anything malformed or too large ends the runner.
+- The runner's standard output and error go to the plugin's log.
+- `host.Http` is a handler in the runner that asks Shirabe (`HttpBroker`) to send the request through the plugin's own gated
+  client. Headers that could redirect it elsewhere, such as `Host`, are dropped.
+- A runner that ends by itself leaves its plugin *failed*, with the exit code, until the user reloads it.
+
+## Sandboxes
+
+| Class | Used on | How |
+|---|---|---|
+| `WindowsSandbox` | Windows | An AppContainer without capabilities per plugin, inside a job object (ends with Shirabe, one process, 512 MiB). The runner's folder is granted read and execute to *ALL APPLICATION PACKAGES*. |
+| `BubblewrapSandbox` | Linux | `bwrap` with every namespace unshared, a cleared environment, system folders read-only. |
+| `FlatpakSandbox` | Inside a Flatpak | `flatpak-spawn --sandbox --no-network`, started through the runner's `--launch` mode so it dies with Shirabe. |
+| `MissingSandbox` | Everything else | Always unavailable. |
+
+- A sandbox that cannot be set up throws `SandboxUnavailableException`. So does a restricted runner that never says hello (no
+  plugin code has run yet). Only then may the user allow running without one (`PluginSandbox.None`).
+- A sandbox lets a plugin read the whole folder the runner is in, so Shirabe refuses when that is a shared place such as the
+  home or Downloads folder.
+- On Linux the runner **closes the file descriptors it inherited** before loading anything: bubblewrap passes them on.
+- On Linux the runners are started from one long-lived thread, because `--die-with-parent` is tied to the starting thread.
+- **Known limit:** the Flatpak portal only sends `SIGINT`, so a plugin that ignores it and blocks its exit outlives Shirabe,
+  still confined.
 
 ## Loading and unloading
 
 - Plugins load **after the window shows**: `PluginManager.LoadEnabledAsync()` is called once at startup.
 - Each plugin is copied to `plugin-cache/` first (a **shadow copy**), and loaded from there, so its install folder is never
   locked and an update can be installed while the old version runs. Leftover copies are deleted at the next start.
-- Each plugin gets its **own collectible load context** with an `AssemblyDependencyResolver`, so two plugins can use different
-  versions of a library. **Only `Shirabe.Plugins.Abstractions` comes from the host**, so the plugin's idea of `TrackInfo` and
-  Shirabe's are the same type.
-- **Stopping** a plugin: cancel, `DisposeAsync` (on a pool thread: a plugin must not be able to deadlock the interface thread),
-  cut the host object off (every later call throws), drop every reference, collect, and check a weak reference. If the context
-  is still alive the plugin is `RestartRequired` and cannot load again until Shirabe restarts. A plugin that leaks a thread, a
-  timer, a static or an event handler ends here. This is the known limit of in-process plugins.
+- A plugin gets its **own collectible load context** with an `AssemblyDependencyResolver`. **Only
+  `Shirabe.Plugins.Abstractions` comes from the host** (or runner), so both sides mean the same types.
+- **Stopping** a plugin in a runner: it is asked to stop, and its process is ended.
+- **Stopping** a full-access plugin: cancel, `DisposeAsync` (on a pool thread: a plugin must not be able to deadlock the
+  interface thread), cut the host object off (every later call throws), drop every reference, collect, and check a weak
+  reference. If the context is still alive the plugin is `RestartRequired` and cannot load again until Shirabe restarts.
 - A marker file is written before a plugin starts. If Shirabe dies while it exists, the plugin is switched off at the next start.
 - `--no-plugins` sets `PluginManager.SafeMode`: nothing loads and nothing can be enabled.
+
+## Full access
+
+A manifest with `"isolation": "inprocess"` loads as a `LoadedPlugin` inside Shirabe, and only after the user allowed it
+(`PluginManager.AllowFullAccessAsync`). That answer, like the one for running without a sandbox, is dropped whenever a package is
+installed, because packages are not signed. A developer folder keeps it while its manifest goes on asking.
 
 ## Permissions
 
@@ -51,10 +90,12 @@ A provider's permission is checked in `GuardedProvider.CallAsync`: without it th
 
 Network: `GatedHandler` allows `https` only (plain `http` for a host the user accepted after the warning), only on allowed
 hosts, and re-checks every redirect (at most five). A *server address* setting adds its host to the requested permissions.
+A cover a plugin points to is fetched only if the user allows the plugin that host (`PluginManager.AllowsCoverLink`), or a
+sandboxed plugin could send data out inside the address.
 
 ## Threads
 
-Plugin code **never runs on the interface or audio thread**. Provider calls go through `GuardedProvider`, which also enforces the
+Plugin code runs in its runner, and even with full access **never on the interface or audio thread**. Provider calls go through `GuardedProvider`, which also enforces the
 timeout (`PluginManager.CallTimeout`, ten seconds). Events go through a per-plugin `EventPump`: ordered, and a slow handler delays
 only its own plugin. Calls that control the player are posted to the interface thread by the app's adapters.
 
@@ -85,7 +126,8 @@ Say a plugin should be able to offer something new. In order:
    **no streams, delegates or live host objects**, so the contract can later cross a process boundary), a permission id in
    `PluginPermissions`, a `Register` overload, and a test. Bump the contract version (`PluginApi.Version`) and publish.
 2. In `PluginManager`: expose the providers like `MetadataProviders` (`Providers<T>(permission)`), and have `PluginHostApi`
-   register them.
+   register them. For a runner, add the call to `Runner` and the runner's host (`Shirabe.PluginRunner`), its messages to
+   `Ipc/Wire.cs`, and a proxy in `RemotePlugin` that **checks everything the runner says**.
 3. In the app: an adapter in `Shirabe.Client/Plugins/` that **checks what comes back like anything from outside** (size,
    scheme, format), and wiring in `App.axaml.cs`.
 4. Strings `Plugins_Perm_<id>` and `Plugins_Perm_<id>_description`, in English only, with translator comments; Crowdin does
@@ -101,10 +143,13 @@ Say a plugin should be able to offer something new. In order:
 - `PluginManagerTests` (install, answers, reload, unload and leak detection), `PluginGatingTests` (each permission granted and
   denied, redirects), `PluginSettingsTests`, `PluginPlayerTests`, and one test class per kind
   (`PluginLyricsSourceTests`, `PluginCoverTests`, `PluginMetadataTests`).
-- Unloading is checked with a weak reference, so these tests are sensitive to anything that keeps the plugin alive. If a new test
+- Plugin tests run the fixture **in the real sandbox** of Windows and Linux (so Linux needs `bubblewrap`), and without one on
+  macOS. `WindowsSandboxTests` and `LinuxSandboxTests` try to get out, also without the sandbox to show the attempts can
+  succeed; CI runs them without skips. `PluginIpcTests`, `PluginRunnerTests` and `PluginHttpBrokerTests` cover the protocol and
+  the process, `PluginSandboxTests` and `PluginFullAccessTests` the two permissions to run unrestricted.
+- Unloading (full access) is checked with a weak reference, so these tests are sensitive to anything that keeps the plugin alive. If a new test
   makes `Disabling_unloads_a_well_behaved_plugin_completely` flaky, look for something holding the context before you loosen it.
 
 ## Later
 
-Out-of-process hosting is planned: the same executable started with `--plugin-host`, talking to the app over a protocol. That is
-why the contract has no live objects. OS sandboxing, signing and a plugin index come after it.
+A sandbox for macOS, a limit on how often a plugin may notify, signed plugins and a plugin index.

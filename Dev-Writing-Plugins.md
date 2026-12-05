@@ -72,6 +72,7 @@ from there, so rebuild and press **Reload**; nothing needs packing or installing
 | `description`, `license` | Optional. The licence is an SPDX expression such as `MIT`. |
 | `permissions` | What you ask for (next section), except network access. |
 | `network` | The hosts you reach, as names only (`lyrics.example.com`): no scheme, port or path. |
+| `isolation` | Leave it out. `"inprocess"` asks to run inside Shirabe with full access (see **The sandbox** below). Needs the 0.2.0 packages or later. |
 
 Unknown members are ignored. `PluginManifest.Validate()` in the Packaging package lists every broken rule, in sentences.
 
@@ -83,14 +84,15 @@ The plugin assembly has **exactly one public, non-abstract class** with a public
 - `StartAsync(host, ct)` runs once after the user has switched the plugin on. **Do not block**: register providers, declare
   settings, subscribe to events and return. A start that takes more than about ten seconds is cancelled.
 - `DisposeAsync()` is how the plugin stops: when the user switches it off or reloads it, and when Shirabe closes.
-- **End everything you start.** Threads, timers and event subscriptions that outlive `DisposeAsync` keep your plugin in memory,
-  and Shirabe can then not unload it until it restarts. `ShirabePlugin` helps: `StoppingToken` is cancelled as the plugin stops,
+- **End everything you start.** Your process is ended after you stop, so clean up in `DisposeAsync`, not at exit. With full
+  access, or in a Flatpak, nothing else may end your work: threads, timers and event subscriptions that outlive
+  `DisposeAsync` keep running, and a full-access plugin then cannot be unloaded until Shirabe restarts. `ShirabePlugin` helps: `StoppingToken` is cancelled as the plugin stops,
   `OnStopAsync` is where you end your own work, and handlers added through `Listen(...)` or the `When...` methods
   (`WhenPlaybackChanges`, `WhenQueueChanges`, `WhenSettingChanges`, `WhenButtonClicked`, `WhenLanguageChanges`,
   `WhenPermissionsChange`) are removed for you.
 - After the plugin stops, every member of the host throws `ObjectDisposedException`.
-- Your code **never runs on the interface or audio thread**, and events arrive one after the other in order, but you may be
-  called from different threads, so protect shared state.
+- Your plugin runs in a process of its own (inside Shirabe only with full access), never on the interface or audio thread.
+  Events arrive one after the other in order, but you may be called from different threads, so protect shared state.
 
 ## What the host offers (`IPluginHost`)
 
@@ -140,8 +142,8 @@ Host.Register(new MyLyrics());   // implements ILyricsProvider
 | Provider | You return | Rules |
 |---|---|---|
 | `ILyricsProvider.FindAsync(track, ct)` | `LyricsText(text, attribution?)` | LRC, TTML or plain text; Shirabe tells them apart by content. Asked only while the lyrics panel is open and only for songs with no lyrics of their own. Never saved. The `attribution` is shown to the user. |
-| `ICoverProvider.FindAsync(track, ct)` | `CoverLink(url, sha256?)` | You give an **address**, Shirabe downloads it: `https`, an image, at most 10 MiB. With a `sha256` (64 hex characters), a picture that differs is thrown away. |
-| `IMetadataProvider.FindAsync(track, ct)` | A list of `MetadataCandidate(title, description?, documentJson)` | Best first, up to 20 are used. `documentJson` is one [[Metadata Standard]] document whose layer is `community`. Shirabe validates it (at most 1 MiB) and refuses anything else. The user sees a preview and must apply it. |
+| `ICoverProvider.FindAsync(track, ct)` | `CoverLink(url, sha256?)` | You give an **address**, Shirabe downloads it: `https`, on a host the user allows you (list it under `network`), an image, at most 10 MiB. With a `sha256` (64 hex characters), a picture that differs is thrown away. |
+| `IMetadataProvider.FindAsync(track, ct)` | A list of `MetadataCandidate(title, description?, documentJson)` | Best first, up to 20 are used. `documentJson` is one [[Metadata Standard]] document whose layer is `community`. Shirabe validates it and refuses anything else. All results of one search together may be 1 MiB; those that do not fit are left out. The user sees a preview and must apply it. |
 
 Lyrics and covers: only offer what you may. Public services and your own server are fine, but a site's terms decide whether
 you may use it this way, and copyrighted lyrics are not free to share (see the project's copyright rules in `CLAUDE.md`).
@@ -175,8 +177,9 @@ Use `Host.Http` for requests. It sends only to `https` addresses on hosts the us
 server address the user accepted), checks every redirect again, and throws `PermissionDeniedException` when refused. Set a
 `User-Agent`; public services such as MusicBrainz ask for one with a contact address.
 
-This covers requests made **through this client only**. A plugin can open its own sockets, and Shirabe cannot prevent that:
-see the note on trust below.
+In the sandbox this client is your **only way to the network**: your own `HttpClient`, sockets and WebSockets reach nothing. A
+request body may be at most 512 KiB, at most 16 responses may be open at once (read them to the end or dispose them), and the
+headers of an answer must arrive within 100 seconds.
 
 ## Playback and queue
 
@@ -211,14 +214,34 @@ Small, working, and copy-friendly, in [`samples/`](https://github.com/zimavi/Shi
 - Try with every permission switched off, then on one by one, while a song plays.
 - Work on a **separate library** (`SHIRABE_LIBRARY_DB`, see [[Your Library and Your Data]]), and note that plugin secrets are in
   the system's credential store, shared with your real profile. Remove the plugin with *delete what it saved* when you are done.
-- Check that **Off** really unloads you: if the card says *Restart Shirabe to finish*, something of yours is still running.
+- On Linux, install `bubblewrap`. On macOS there is no sandbox yet: press **Run without a sandbox...** on your card.
+- **A debugger cannot attach to a sandboxed plugin**, because the sandbox switches .NET diagnostics off. To debug, add
+  `"isolation": "inprocess"` to the developer folder's `plugin.json`, allow full access, and attach to Shirabe. Take the line out
+  again, and test in the sandbox, before you publish.
+- If you ship with full access, check that **Off** really unloads you: if the card says *Restart Shirabe to finish*, something
+  of yours is still running.
 
-## Trust, honestly
+## The sandbox
 
-Plugins run **in Shirabe's process**. The permission system is consent and API gating, not isolation: a plugin can read files,
-open sockets or crash Shirabe, and nothing here prevents it. Write yours so that it does not need to, say what you do in the
-description, and tell users what you send where. Running plugins in a separate process, and signing, are possible later; they
-are not in the first version.
+Each plugin runs in a process of its own that the system restricts ([[Plugins]] says how on each system). Write for it:
+
+| | In the sandbox |
+|---|---|
+| Files | You can write `Host.DataFolder` and read your own files. The user's other files are out of reach. |
+| Network | Only `Host.Http`, to hosts the user allowed. |
+| Other programs | Do not count on starting them. On Windows you cannot; on Linux they run inside the sandbox. |
+| Secrets | Only `Host.Secrets`; the system's secure storage is out of reach. |
+| Environment | Do not count on environment variables. |
+| Size | On Windows at most 512 MiB of memory. One message to Shirabe, such as a provider's answer, at most 1 MiB. |
+
+A user whose system has no sandbox may let you run without one. The host's members behave the same there.
+
+**Full access.** If your plugin cannot work like this, put `"isolation": "inprocess"` in `plugin.json`. It then runs inside
+Shirabe with the same access as Shirabe, so **the permissions cannot hold it**, and it can crash the app. It does not start until
+the user accepts a warning, and **every new package you publish is asked about again**. Ask only if there is no other way, say why
+in your description, and say what you send where.
+
+Plugins are not signed yet.
 
 ## Not available (yet)
 

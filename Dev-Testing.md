@@ -88,7 +88,9 @@ The engine is started on BASS's "no sound" device, so tests make no noise.
 ## Tests tied to a platform
 
 `WindowsSecretStoreTests` and `LinuxSecretStoreTests` use the system's real secure storage. The Linux one needs a keyring
-running. Nothing runs the tests in CI yet, so run them yourself on the platform your change touches.
+running. The plugin tests run in the real sandbox, so on Linux they need `bubblewrap` ([[Dev Plugin Host]]). CI runs the tests
+on Windows, Linux and macOS, but a test that needs something a CI machine lacks is skipped,
+so run those yourself.
 
 ## A test that redirects the console
 

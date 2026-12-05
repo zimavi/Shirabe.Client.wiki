@@ -89,6 +89,9 @@ That should not happen any more. If you see it, please report it with a screensh
 
 - Is it **switched on**, and did you allow what it needs? Everything starts off. See [[Plugins]].
 - Open its card in *Settings → Plugins* and read **Activity**: it says why the plugin failed or why Shirabe refused an answer.
+- The card says **the sandbox could not be set up**, that bubblewrap is missing, or that there is no sandbox: on Linux
+  install `bubblewrap` (Ubuntu 24.04 and later may also need an AppArmor profile for it). If Shirabe lies directly in a shared
+  folder such as your home or Downloads folder, move it into a folder of its own. [[Plugins]] explains the rest, including **Run without a sandbox...**.
 - *Could not start* or *Restart Shirabe to finish*: press **Reload**, or restart Shirabe. A plugin that stopped Shirabe from
   starting is switched off at the next start.
 - If Shirabe misbehaves because of a plugin, start it with `--no-plugins` (safe mode), then remove the plugin.

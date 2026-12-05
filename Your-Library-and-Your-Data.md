@@ -72,7 +72,7 @@ Little, and all of it optional. The switches are in [[Settings]] under *Connecti
   public iTunes search to find a cover picture for the card.
 - **Discord.** The status itself only talks to the Discord program on your computer.
 - **Plugins.** None are installed by default. One you switch on may send a song's title, artists, album and length to a server
-  you allowed it to reach. See [[Plugins]].
+  you allowed it to reach. A plugin you let run without a sandbox or with full access is not held to that. See [[Plugins]].
 - **Last.fm.** Nothing is sent unless you connect an account. Then, while scrobbling is on, the artist, title, album, length
   and start time of what you play go to Last.fm. The sign-in is kept in the system's secure storage, never in a file.
 - **Update check.** At startup Shirabe asks GitHub for the newest version. On by default. Nothing is downloaded until you
