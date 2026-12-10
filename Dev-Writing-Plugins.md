@@ -199,7 +199,7 @@ be removed, and moving entries never interrupts it.
 ## Sound effects (DSP)
 
 > [!NOTE]
-> Needs the **0.4.0** packages for `LatencyFrames`, and the **0.3.0** ones for the rest. A plugin with effects must run inside Shirabe
+> Needs the **0.5.0** packages (0.4.0 for `LatencyFrames`, 0.3.0 for the rest; before 0.5.0 the analyzer did not ask for `AggressiveOptimization`). A plugin with effects must run inside Shirabe
 > (`"isolation": "inprocess"`, with the user's full-access answer) and ask for `audio.dsp`: the effect runs on the audio thread, inside
 > the output device's callback, and a sandboxed runner's `Register(IDspProcessorFactory)` throws `NotSupportedException`.
 
@@ -230,7 +230,8 @@ To change something while playing (a setting, say), write a `volatile` field tha
 **What is checked.**
 - **At build:** `Shirabe.Plugins.Sdk` brings an analyzer. In a `[RealTimeSafe]` method you may call only other marked methods and a short
   list (`Math`, `MathF`, spans, `Volatile`, `Interlocked`, vectors, number types, `Array.Length` and `Array.Clear`, ...); allocation,
-  `lock`, `await`, files, threads and the like are errors that cannot be silenced (ids SHDSP001 to SHDSP006). The README of the
+  `lock`, `await`, files, threads and the like are errors that cannot be silenced (ids SHDSP001 to SHDSP006). A marked method with a
+  loop must also have `[MethodImpl(MethodImplOptions.AggressiveOptimization)]` (SHDSP007, from the 0.5.0 SDK). The README of the
   [Shirabe.Plugins](https://github.com/zimavi/Shirabe.Plugins) repo has the whole table. Code from a library you checked by hand goes in a
   wrapper marked `[RealTimeTrusted("why")]`; the reason is required (SHDSP008).
 - **At load:** Shirabe refuses a processor whose `Process` or `Reset` lacks the attribute, and says so in your **Activity** list.
@@ -239,9 +240,11 @@ To change something while playing (a setting, say), write a `volatile` field tha
   plugin is reloaded.
 
 **Warm-up.** Before the audio thread uses a processor, Shirabe compiles every `[RealTimeSafe]` method in your assembly and runs a few blocks of
-noise through it, then calls `Reset`. So the first block heard is not the one that makes the runtime compile your code, and
-`AggressiveOptimization` is not needed (the analyzer used to warn about it, and no longer does). Do not depend on thread-local state: the
-warm-up runs on another thread (SHDSP006).
+noise through it, then calls `Reset`. So the first block heard is not the one that makes the runtime compile your code. That is
+not enough for a **loop**: the runtime first compiles a method quickly (tier 0) and, after about a thousand iterations, compiles it again
+on the thread that runs it, which would be the audio thread. `AggressiveOptimization` makes it compile once, fully optimized, so put it
+on every marked method that has a loop (the analyzer requires it). Do not depend on thread-local state: the warm-up runs on another
+thread (SHDSP006).
 
 **Limits.** An effect that allocates nothing can still be paused by a garbage collection another thread starts, so write for short
 blocks and do not expect hard real-time. A delay in the effect's *tail* is not played out when a song ends.
