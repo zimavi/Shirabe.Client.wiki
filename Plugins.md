@@ -41,6 +41,7 @@ each one. You can change any answer later, and it takes effect at once, even whi
 | Change the play queue | Jump to, remove and reorder queued songs, and clear what is upcoming |
 | Keep secrets | Store passwords and keys in your system's secure storage |
 | Show notifications | Show messages inside Shirabe |
+| Change the sound | Process everything that plays, as it plays, to add a sound effect such as a filter. Only a plugin with full access can ask for it |
 | Connect to *a server* | Send requests to that one server, through Shirabe |
 
 A plugin that was updated and now asks for something new loads with the answers it has, and the page marks it with **New
@@ -100,13 +101,18 @@ which is why the network permission names the server.
   results are listed, each saying which plugin it is from. **Preview...** shows what would change, and nothing changes until
   you press Apply. Results are always *community* information: they never overwrite your own fields. An applied document can
   be replaced by another one, but not yet removed.
+- **Sound effects.** A plugin can add an effect to the sound. Since it works on the audio itself, inside Shirabe, it needs **full
+  access** (above) and the **Change the sound** permission. Its effects run after Shirabe's own, in the order of your plugins. A
+  faulty effect can make the sound stutter or crash Shirabe. If one stops working, Shirabe switches it off and the plugin's
+  card says why, until the plugin is reloaded. Switching the plugin off, or the permission, takes the effect out at once.
 - **Playback and queue.** These plugins work in the background, for example by writing the playing song to a file for a
   stream overlay. They do only what you allowed.
 
 ## The order of plugins
 
 With the arrows (**Move up** and **Move down**) you choose whom Shirabe asks first. It only matters when more than one plugin
-can answer the same question. Metadata is the exception: it asks all of them.
+can answer the same question. Metadata is the exception: it asks all of them. For sound effects it is the order they are applied
+in, within the same kind of effect.
 
 ## Off, Reload and Remove
 

@@ -21,7 +21,8 @@ the runner so that publishing includes it.
 
 | In `Shirabe.PluginHost` | What it does |
 |---|---|
-| `PluginManager` | The one public entry point: install (`.shplugin` or developer folder), enable, disable, reload, remove, order. Remembers the answers in `plugins.json`. Exposes `LyricsProviders`, `CoverProviders` and `MetadataProviders`. |
+| `PluginManager` | The one public entry point: install (`.shplugin` or developer folder), enable, disable, reload, remove, order. Remembers the answers in `plugins.json`. Exposes `LyricsProviders`, `CoverProviders`, `MetadataProviders` and `DspFactories`. |
+| `PluginDspFactory` | A sound effect of a running full-access plugin. `Create()` refuses a processor whose `Process` or `Reset` lacks an attribute named `RealTimeSafeAttribute` (by name, through the interface map, as the plugin may carry its own copy) and writes why to the plugin's log. |
 | `PluginRecord`, `PluginStateFile` | What `plugins.json` holds per plugin: enabled, permission answers, running without a sandbox, full access, settings, secret names, server hosts, plain-http hosts, developer folder. |
 | `RemotePlugin`, `LoadedPlugin` | One running plugin, behind `IRunningPlugin`: in a runner process, or (full access only) inside Shirabe. |
 | `Ipc/` | The protocol between Shirabe and a runner, and the web request broker. |
@@ -73,6 +74,8 @@ plugin's `PluginHostApi` in Shirabe, and so through the permission checks.
 - **Stopping** a full-access plugin: cancel, `DisposeAsync` (on a pool thread: a plugin must not be able to deadlock the
   interface thread), cut the host object off (every later call throws), drop every reference, collect, and check a weak
   reference. If the context is still alive the plugin is `RestartRequired` and cannot load again until Shirabe restarts.
+  `PluginManager.Changed` is raised **before** this starts (the plugin is already gone from the list of effects), so the app can take
+  the plugin's sound effects out of the audio chain first; otherwise the engine would still hold a processor and the plugin could not be freed.
 - A marker file is written before a plugin starts. If Shirabe dies while it exists, the plugin is switched off at the next start.
 - `--no-plugins` sets `PluginManager.SafeMode`: nothing loads and nothing can be enabled.
 
@@ -112,6 +115,7 @@ All in `Shirabe.Client/Plugins/` unless said otherwise.
 | Covers | `PluginCoverSource`, `LinkedCovers`, `DiscordPresence`, `LocalLibrary.PluginCovers.cs`, table `PluginCovers` | The plugin gives an address; the library downloads it with the existing checks (https, size, hash) and remembers it per recording. The Discord card order is: metadata link, plugins, iTunes. |
 | Metadata | `PluginMetadataSource`, `PropertiesViewModel` | All plugins are asked at once. Each candidate is parsed with `Shirabe.Metadata` and refused unless it is one valid `community` document of at most 1 MiB. The user previews through the normal `ApplyViewModel`. |
 | Playback and queue | `PluginPlayer.cs` (adapters over `PlayerViewModel`), `PlaybackQueue.MoveItem` | `PluginServices.UsePlayer(...)` is called before plugins load. Until then a plugin that asks gets an exception that says so. |
+| Sound effects | `PluginEffects` (here), `HibikiAudioPlayer.SetPluginEffects`, `PluginEffectChain` and `PluginDspAdapter` (`Shirabe.Audio`) | `PluginEffects` listens to `PluginManager.Changed` and hands the allowed `DspFactories` to the player, which diffs them against the chain inside one `Pipeline.Update`. The adapter wraps a plugin's processor as a Hibiki one (no Hibiki type reaches a plugin), compiles its `[RealTimeSafe]` methods and runs noise blocks through it in `Prepare`, and forwards `LatencyFrames`. An effect that cannot be prepared is reported once and not retried until it has been left out; one that throws while playing is switched off by the engine (`HibikiAudioPlayer.PluginEffectFailed`) and `PluginManager.SetEffectProblem` puts the reason on the plugin's card. Only full-access plugins: a runner's `Register` throws. |
 | Settings | `PluginsSettingsViewModel`, `PluginCardViewModel`, `PluginFieldViewModels`, `PluginsSettingsView` | Declared fields are drawn with the usual `SettingRow`. Permission texts come from `Plugins_Perm_<id>` strings (dots become underscores), see `PluginPermissionText`. |
 
 `PluginServices` is the app's `IPluginServices`: the secret store (`ISecretStore`, names prefixed with the plugin id, memory

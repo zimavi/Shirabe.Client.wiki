@@ -53,6 +53,10 @@ changes. Anything that must react to "a song was loaded" (Discord presence, lyri
 - **Normalization** is `IAudioPlayer.Gain`, worked out from ReplayGain tags when a song loads. It never boosts past the peak.
 - Effect changes are heard after BASS's buffer, about half a second.
 
+**Sound effects from plugins** join the same engine chain as the built-in ones, after them within a stage. See [[Dev Plugin Host]]
+(how they get there) and [[Dev Writing Plugins]] (what a plugin may do). `Position` already subtracts what such an effect says it delays
+the sound by.
+
 ## Letting go of a file
 
 An open song is an open file, and Windows will not let anything write to a file that is open. The Studio's *Write into the
