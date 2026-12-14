@@ -34,7 +34,7 @@ These come from the project brief (`CLAUDE.md`) and show up in review.
 
 ## Things that will not be accepted
 
-- Donation, "support us" or supporter features **inside the app**.
+- **Functionality behind a paywall.** Everything the app can do stays free. Donations and paid cosmetic extras are fine.
 - Engagement tricks: infinite feeds, nagging, dark patterns. Shirabe is not a social network.
 - Telemetry or anything that sends what people listen to anywhere without being asked.
 
