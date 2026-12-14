@@ -149,7 +149,8 @@ and names an icon that exists, and `LocalizationTests` that every key used exist
 
 - **One page, one topic.** If a page needs more than a screen, split it.
 - **Say what a setting does in plain words**, and mention privacy when it is about the network (see the Connections page).
-- **Never put a setting or a feature behind payment.** Only cosmetic extras may be paid ([[Dev Contributing]]).
+- **Do not put a setting or a feature behind payment** without a reasonable case, such as covering its running costs.
+  Cosmetic extras may be paid ([[Dev Contributing]]).
 - **Offer a way back.** Settings that hide or disable things should say how to bring them back.
 
 Next: [[Dev Themes and Styles]].
