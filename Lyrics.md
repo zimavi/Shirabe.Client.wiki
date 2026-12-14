@@ -38,8 +38,9 @@ the lyrics it shows came from ("Lyrics beside the song: Some Song.ttml").
 
 ## What you see
 
-- **Timed lyrics.** The current line is bright, the others dim, and the panel scrolls to keep the current line near the middle.
-  Click any line to jump to it.
+- **Timed lyrics.** The current line is bright, the others dim, and the panel scrolls to keep the current line in place
+  (a little above the middle unless you change it). Click any line to jump to it.
+- **Translation and romanization.** When a `.ttml` file carries them, buttons in the panel show or hide them.
 - **Word by word** (TTML with word times). Each word fills in from left to right while it is sung.
 - **Two singers.** A song with two singers puts the second one on the right. A group singing together (a "Harmony" part) is
   in the middle.
@@ -56,6 +57,8 @@ the lyrics it shows came from ("Lyrics beside the song: Some Song.ttml").
 - **Text size** (12 to 32 points);
 - **Background vocals** on or off;
 - **Break markers** on or off;
+- **Blur sung lines**, **Emphasize the current line** and **Current line position**;
+- a separate text size and blur for **immersive mode**;
 - **Highlight delay**: if the highlight comes before you hear the words, raise it; if it comes after, lower it. Sound leaves
   your speakers a little later than the player's clock, so a small positive number often looks right.
 
@@ -66,7 +69,7 @@ the lyrics it shows came from ("Lyrics beside the song: Some Song.ttml").
 - Lyrics are looked up only while the panel is open.
 - **macOS, versions up to 0.5.0:** with *Playback speed control* on and *Keep pitch* off, lyrics have been seen out of
   sync almost all the time. Update, or turn Keep pitch on, or speed control off.
-- Translations in a TTML file are ignored for now, and Shirabe has no online lyrics source of its own. A lyrics plugin can add one ([[Plugins]]).
+- Shirabe does not translate anything itself and has no online lyrics source of its own. A lyrics plugin can add one ([[Plugins]]).
 - Shirabe cannot tell you whether you are allowed to use a given set of lyrics. That is up to whoever made the file.
 
 If nothing shows, see [[Troubleshooting]].

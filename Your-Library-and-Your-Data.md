@@ -8,18 +8,18 @@ Everything lives in one folder:
 
 | System | Folder |
 |---|---|
-| Windows | `%LOCALAPPDATA%\Shirabe` (type that into the Explorer address bar) |
+| Windows | `%LOCALAPPDATA%\ShirabeData` (type that into the Explorer address bar) |
 | Linux | `~/.local/share/Shirabe` |
 | macOS | `~/Library/Application Support/Shirabe` |
 
-> **Windows, before you uninstall:** an app installed for you only is installed into that same folder. Uninstalling can
-> delete your library and settings. Copy `library.db`, `settings.json`, `artwork\` and `themes\` somewhere else first.
-
+Uninstalling on Windows leaves this folder where it is; delete it yourself if you want it gone. Versions 0.1.0 to
+0.2.0-beta.2 used `%LOCALAPPDATA%\Shirabe`, the app's own folder: see [[Troubleshooting]] before upgrading from one.
 
 | What | File or folder |
 |---|---|
-| Your library: songs, albums, your own fields | `library.db` (a normal SQLite file) |
-| Covers taken out of your songs, and covers downloaded for them | `artwork\` |
+| Your library: songs, albums, playlists, listening history, your own fields | `library.db` (a normal SQLite file) |
+| Covers taken out of your songs, covers downloaded for them, and playlist pictures | `artwork\` |
+| Your equalizer presets | `presets\` |
 | Your settings | `settings.json` |
 | The song that was playing, its position, volume, shuffle, repeat | `session.json` |
 | Your own colour themes | `themes\` (see [[Settings]]) |
@@ -52,6 +52,9 @@ Almost nothing:
 - A **sidecar** (`Song.flac.shirabe.json`) is a separate file next to the song. Shirabe writes one only when you choose
   *Save as sidecar*.
 
+Removing a song from the library never deletes its file. It does erase the song's places in playlists, your own details
+about it and its listening history.
+
 ## Your own information
 
 You can add your own fields to a song (a mood, where you found it, anything). They are stored in `library.db` and kept apart
@@ -68,8 +71,8 @@ Little, and all of it optional. The switches are in [[Settings]] under *Connecti
 - **Linked covers.** A song's metadata can point to a cover picture on a website. If you allow it, Shirabe downloads that
   picture the first time the song is shown, checks it, and keeps a copy in `artwork\`. The website can see that someone
   looked at it. On by default.
-- **Cover lookup for Discord.** Only if the Discord status is on: sends the artist and album *names* (never files) to Apple's
-  public iTunes search to find a cover picture for the card.
+- **Cover lookup for Discord.** Only if the Discord status is on: asks your cover plugins, then Apple's public iTunes
+  search, for a cover picture for the card. iTunes gets the artist and album *names*, never files.
 - **Discord.** The status itself only talks to the Discord program on your computer.
 - **Plugins.** None are installed by default. One you switch on may send a song's title, artists, album and length to a server
   you allowed it to reach. A plugin you let run without a sandbox or with full access is not held to that. See [[Plugins]].
@@ -77,6 +80,5 @@ Little, and all of it optional. The switches are in [[Settings]] under *Connecti
   and start time of what you play go to Last.fm. The sign-in is kept in the system's secure storage, never in a file.
 - **Update check.** At startup Shirabe asks GitHub for the newest version. On by default. Nothing is downloaded until you
   press *Update*.
-- Building from source downloads the audio engine from its website.
 
 Shirabe itself has no accounts, and your music and library are never uploaded.

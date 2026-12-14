@@ -28,9 +28,13 @@ Shirabe, or turn **Keep pitch** on, or turn speed control off (*Settings → Aud
 Many Linux desktops have no system tray (GNOME needs the AppIndicator extension, and some shells do not show it). Turn
 *Settings → General → Keep running in the tray* off, which is the default on Linux, so closing the window quits.
 
-## Keep pitch, reverb or the equalizer are greyed out
+## Windows: upgrading from 0.1.0 to 0.2.0-beta.2
 
-The BASS_FX library could not be loaded. Release downloads include it; if you built from source, see `native/README.md`.
+Those versions keep your library in the folder the app is installed in (`%LOCALAPPDATA%\Shirabe`), so **installing a newer
+version over them, or uninstalling them, can delete the library and settings**. Quit Shirabe (from its tray icon) and copy
+that folder somewhere else first. After installing the new version, quit it too, delete any `library.db*` files in
+`%LOCALAPPDATA%\ShirabeData`, then copy `library.db*`, `settings.json`, `session.json`, `artwork` and `themes` from your
+copy into that folder.
 
 ## Last.fm asks me to sign in every time
 
@@ -39,17 +43,14 @@ as GNOME Keyring). On macOS it is the login keychain, which asks again after an 
 
 ## "Could not start the audio engine"
 
-Shirabe plays sound through the BASS library, which is not stored in the repository. The first build downloads it from its
-website into the `native` folder. If you were offline or the download was blocked, you get this message instead of sound.
-
-If you installed a release, please report it. If you built from source: connect to the internet and build again. Or put the file in yourself; the details are in `native/README.md`
-(for Windows: `bass.dll`, 64-bit, into `native/win-x64`).
+Shirabe could not load its audio libraries or could not open any sound output; the message ends with the reason. Check
+that a speaker or headphones are connected and enabled, then restart Shirabe. If it keeps happening with a release
+download, please report it with the whole message.
 
 ## My folder shows no songs
 
 - Only these types are scanned: mp3, flac, ogg, oga, opus, wav, m4a, aac, wma, aiff, aif.
-- A song can be listed and still not play: which formats the audio engine handles differs by system (the extra BASS
-  add-ons, for Opus and AAC for instance, are not included).
+- A file can be listed and still not play if it holds an unusual codec for its type. The message in the player bar says why.
 - A file that is not really audio, or is damaged, is skipped. The scan message says how many "could not be read".
 - A song whose file was moved or deleted stays in the library marked as missing and disappears from the list. Add the folder
   again to find it in its new place.

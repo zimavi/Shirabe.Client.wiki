@@ -104,8 +104,6 @@ public partial class ExampleView : UserControl
    `ShowFooCommand` that sets `CurrentPage`.
 3. In `Views/SidebarView.axaml`, add a button like the others, bound to those two.
 
-(Albums, Artists and Playlists are in the sidebar already, disabled, waiting for their pages.)
-
 **Panels.** The queue and the lyrics slide in from the right. Each is a `Panel` with `Classes="queue-panel"` in `MainView.axaml`
 and `Classes.open="{Binding ...}"`; the style in `Controls.axaml` does the sliding, and it is disabled while closed so it
 cannot take focus. A player flag decides which is open (`IsQueueOpen`, `IsLyricsOpen`), and opening one closes the other. Copy

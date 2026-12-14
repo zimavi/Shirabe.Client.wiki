@@ -24,12 +24,11 @@ without special flags. To run part of it:
 dotnet test --filter-class "*LyricsViewModelTests"
 ```
 
-### The native audio library
+### The native audio libraries
 
-The BASS libraries (BASS and its BASS_FX add-on) are not in git. **The build downloads the ones for your platform** the
-first time they are missing and puts them in `native/<platform>/`; a small file, `build/BassNative.props`, then copies it next to the app. If you are offline you
-get a warning and the app says "could not start the audio engine"; the tests that need sound are skipped. Details are in
-`native/README.md`.
+Playback uses [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio), a NuGet package that brings its own native libraries
+(FFmpeg, miniaudio, Signalsmith Stretch) for Windows x64, Linux x64 and macOS on Apple silicon. There is nothing to
+download by hand. If they cannot be loaded, the app says "Could not start the audio engine".
 
 ### Last.fm keys
 
@@ -41,19 +40,17 @@ A build without an API key has no Last.fm. To include it, copy `build/Secrets.lo
 | Folder | What lives there |
 |---|---|
 | `Shirabe.Core` | Interfaces and small shared types: `IAudioPlayer`, `ILibrary`, `ILyricsSource`, ... |
-| `Shirabe.Audio` | `BassAudioPlayer`: playback. |
+| `Shirabe.Audio` | `HibikiAudioPlayer`: playback. |
 | `Shirabe.Library` | `LocalLibrary`: SQLite, scanning, tag reading, lyrics from files. |
 | `Shirabe.Client` | The UI: view models, views, styles, services (settings, themes, Discord). |
 | `Shirabe.Client.Desktop` | A tiny program that starts the UI on a desktop, and self-update (`VelopackUpdater`). |
-| `Shirabe.Tests` | xunit tests. |
+| `Shirabe.PluginHost`, `Shirabe.PluginRunner` | Plugins: the host side and the program a plugin runs in. |
+| `Shirabe.Tests`, `Shirabe.Tests.Plugins` | xunit tests, and a plugin they load. |
 | `build/` | MSBuild helpers. |
-| `native/` | Downloaded audio libraries (git-ignored). |
 | `packaging/` | Icons, installer art and the Linux and macOS package definitions. |
 
 The metadata format (documents, validation, templates) is the NuGet package
 [Shirabe.Metadata](https://github.com/zimavi/Shirabe.Metadata), developed in its own repository.
-
-(There are folders for Android, iOS and the browser, but they are not part of the solution and nothing has been run on them.)
 
 ## Look at it running
 
@@ -77,7 +74,7 @@ A double-clicked `Shirabe.exe` has no console. Run it from your IDE or `dotnet r
 
 ## Where the app keeps its data
 
-`%LOCALAPPDATA%\Shirabe` on Windows, `~/.local/share/Shirabe` on Linux, `~/Library/Application Support/Shirabe` on
+`%LOCALAPPDATA%\ShirabeData` on Windows, `~/.local/share/Shirabe` on Linux, `~/Library/Application Support/Shirabe` on
 macOS (database, settings, session, themes, cover cache). To use another place, set the environment
 variable `SHIRABE_LIBRARY_DB` to a path like `D:\Scratch\library.db` before starting; settings and themes follow it.
 

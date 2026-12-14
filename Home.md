@@ -38,11 +38,11 @@ quickly: how it is built, how to add a setting, how the lyrics engine works, how
 
 | Works today | Not yet |
 |---|---|
-| Scanning folders, the songs list, queue, shuffle, repeat | Albums, artists and playlists pages |
-| Synced lyrics with word-by-word fill (`.lrc`, `.ttml`) | Built-in online lyrics, translations |
-| Song properties, your own fields, Studio | Editing the title, artist and album themselves |
-| Playback speed, reverb, equalizer, volume normalization | Gapless playback, crossfade |
-| Themes, cover-coloured accent, keyboard shortcuts, partly translated interface | Light themes |
-| Discord status, Last.fm scrobbling, self-update | A server, accounts, sharing |
-| Writing richer info next to a song or into its tags | The timeline that changes the display during a song |
-| Plugins for lyrics, covers, metadata and playback | A plugin catalogue, signed plugins |
+| Scanning folders; songs, albums, artists and playlists; queue, shuffle, repeat | Built-in online lyrics |
+| Synced lyrics with word-by-word fill (`.lrc`, `.ttml`), translations from `.ttml`, immersive mode | Editing the title, artist and album themselves |
+| Song properties, your own fields, Studio | Light themes |
+| Gapless playback, crossfade, speed and pitch, reverb, parametric equalizer, volume normalization | A server, accounts, sharing |
+| Themes, cover-coloured accent, keyboard shortcuts, partly translated interface | The timeline that changes the display during a song |
+| Discord status, Last.fm scrobbling, self-update | A plugin catalogue, signed plugins |
+| Writing richer info next to a song or into its tags | |
+| Plugins for lyrics, covers, metadata, playback and sound effects | |

@@ -8,7 +8,8 @@ How a song gets from a file to your ears, and how the player bar stays in step w
 |---|---|---|
 | `IAudioPlayer` | `Shirabe.Core/Playback` | What any engine must do: load, play, pause, stop, seek, release, volume, speed, gain and effects, and tell you its state and position. No UI types. |
 | `IAudioOutput` | `Shirabe.Core/Playback` | Output devices, and what the device and the loaded file run at. |
-| `BassAudioPlayer` | `Shirabe.Audio` | The implementation, on [BASS](https://www.un4seen.com/) through ManagedBass. |
+| `IPreloadingPlayer`, `ISoundEffects`, `IAudioLevels`, `IAudioDiagnostics` | `Shirabe.Core/Playback` | Optional abilities: lining up the next song (gapless, crossfade), interface sounds, levels for visuals, dropout counts. |
+| `HibikiAudioPlayer` | `Shirabe.Audio` | The implementation, on [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio): FFmpeg decodes, miniaudio plays, Signalsmith Stretch changes speed and pitch. |
 | `IMediaSource`, `MediaSources`, `LocalFileSource` | `Shirabe.Core/Media` | Open a song's bytes as a stream, from a **URI**. Only `file:` addresses exist for now. |
 | `PlaybackQueue` | `Shirabe.Core/Playback` | The queue: natural order, shuffled order, repeat mode, next, previous, jump, add. Pure logic, no UI. |
 | `PlayerViewModel` | `Shirabe.Client/ViewModels` | Glues the three to the screen: current song, position, volume, shuffle, repeat, error messages. |
@@ -21,7 +22,7 @@ connects them. That is why each part is testable alone (see [[Dev Testing]]).
 `PlayerViewModel.PlayAsync(track)` (or the queue's next, previous, jump) ends up in `TryLoadAsync`:
 
 1. `MediaSources.FromUri(track.MediaUri)` gives an `IMediaSource`.
-2. `IAudioPlayer.LoadAsync(source)` opens a stream and hands it to BASS through callbacks. The player is left **paused at the start**.
+2. `IAudioPlayer.LoadAsync(source)` opens a stream and hands it to the engine. The player is left **paused at the start**.
 3. The view model sets `Title`, `Subtitle`, `Album`, `ArtworkPath`, `CurrentTrack`, the duration and position, and starts playing.
 4. **`TrackLoaded`** is raised, last, with everything already set.
 
@@ -44,16 +45,16 @@ changes. Anything that must react to "a song was loaded" (Discord presence, lyri
 
 ## Speed, effects and loudness
 
-- **Speed** (`IAudioPlayer.Speed`, 0.5 to 2). `Position` and `Duration` stay in the song's own time, so seeking and lyrics
-  need no conversion. With `KeepPitch` off, the engine only changes the stream's sample rate. With it on, it inserts a BASS_FX
-  tempo stage, remaking the stream at the same position (a tiny gap). The stage is only there when needed because it alters
-  samples slightly even at 1x.
-- **Reverb and equalizer** are BASS_FX effects. `SupportsEffects` is false when the library is missing, and the UI greys
-  them out.
+- **Speed** (`IAudioPlayer.Speed`, 0.5 to 2), `KeepPitch` and `PitchShift` (±12 semitones) belong to the engine.
+  `Position` and `Duration` stay in the song's own time, so seeking and lyrics need no conversion.
+- **Reverb and equalizer** are processors in the engine's pipeline. The parametric equalizer lowers the whole signal by the
+  highest point of its bands (auto preamp), so boosting never clips; `ParametricEq` in Core holds the same filters for the
+  headroom and the curve.
 - **Normalization** is `IAudioPlayer.Gain`, worked out from ReplayGain tags when a song loads. It never boosts past the peak.
-- Effect changes are heard after BASS's buffer, about half a second.
+  Each decoded source has its own, so a crossfade keeps both songs at their own level.
+- **Gapless and crossfade**: `SetNextAsync` lines up the next song, and `Advanced` says the engine moved on to it.
 
-**Sound effects from plugins** join the same engine chain as the built-in ones, after them within a stage. See [[Dev Plugin Host]]
+**Sound effects from plugins** join the same pipeline as the built-in ones, after them within a stage. See [[Dev Plugin Host]]
 (how they get there) and [[Dev Writing Plugins]] (what a plugin may do). `Position` already subtracts what such an effect says it delays
 the sound by.
 
@@ -89,10 +90,9 @@ They are created in `App.axaml.cs` and subscribe in their constructors:
 
 ## Adding to the engine
 
-New playback features (crossfade, gapless) belong on `IAudioPlayer` first, with `BassAudioPlayer` as one
-implementation and `FakeAudioPlayer` (in the tests) updated so every test still compiles. Keep BASS out of `Shirabe.Core` and out
-of the UI.
-
-Remember the licence: BASS is free for non-commercial use only, and there must be **no donation or supporter features** inside the app.
+New playback features belong on `IAudioPlayer` (or a small interface of their own) first, with `HibikiAudioPlayer` as one
+implementation and `FakeAudioPlayer` (in the tests) updated so every test still compiles. Keep Hibiki out of `Shirabe.Core`
+and out of the UI. The engine's commands are asynchronous and the player's members are not, so any `await` of ours inside
+them needs `ConfigureAwait(false)`.
 
 Next: [[Dev Metadata in Code]].

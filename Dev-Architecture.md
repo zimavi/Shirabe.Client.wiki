@@ -16,13 +16,15 @@ Shirabe.Audio   Shirabe.Library        (the two engines: playback and the local 
            Shirabe.Client.Desktop      (starts the UI)
 ```
 
-The arrows point from a project to what it uses. The rule that matters:
+The arrows point from a project to what it uses. Plugins add two projects, left out of the picture: `Shirabe.PluginHost`
+(used by the client) and `Shirabe.PluginRunner` (the program a plugin runs in), see [[Dev Plugin Host]]. The rule that
+matters:
 
 > **`Shirabe.Core` has the interfaces, and nobody above it depends on how they are implemented.**
 
-For example, the UI talks to `IAudioPlayer`, not to BASS; to `ILibrary` and `IDocumentStore`, not to SQLite. So:
+For example, the UI talks to `IAudioPlayer`, not to Hibiki; to `ILibrary` and `IDocumentStore`, not to SQLite. So:
 
-- the audio engine can be replaced (BASS is not the only possibility);
+- the audio engine can be replaced (it has been replaced once already);
 - a remote library can sit next to the local one later, as the project brief wants;
 - the UI's logic can be **tested with fakes**, with no sound card and no database.
 
@@ -30,8 +32,8 @@ For example, the UI talks to `IAudioPlayer`, not to BASS; to `ILibrary` and `IDo
 
 | Interface | What it is for | Today's implementation |
 |---|---|---|
-| `IAudioPlayer` | Load, play, pause, seek, release, speed and effects | `BassAudioPlayer` (Audio) |
-| `IAudioOutput` | List and choose output devices | `BassAudioPlayer` (Audio) |
+| `IAudioPlayer` | Load, play, pause, seek, release, speed and effects | `HibikiAudioPlayer` (Audio) |
+| `IAudioOutput` | List and choose output devices | `HibikiAudioPlayer` (Audio) |
 | `IReplayGainSource` | Loudness tags of a song | `ReplayGainReader` (Library) |
 | `IMediaSource` / `MediaSources` | Open a song's bytes as a stream (a file now, maybe a URL later) | `LocalFileSource` |
 | `ILibrary` | The list of songs | `LocalLibrary` |
@@ -41,12 +43,14 @@ For example, the UI talks to `IAudioPlayer`, not to BASS; to `ILibrary` and `IDo
 | `IDocumentStore` | Documents with a song: read, apply, write to a file | `LocalLibrary` |
 | `IArtworkLinks` | Download a linked cover | `LocalLibrary` |
 | `ILyricsSource` | Find lyrics for a song | `LocalLyricsSource` (Library) |
+| `IPlaylistStore`, `IPlaylistFiles` | Playlists, and their M3U import and export | `LocalLibrary` |
+| `IPlayHistory` | The listening history | `LocalLibrary` |
 
 The client has a few interfaces of its own in `Services`, for things that differ by platform or build: `ISecretStore`
 (Windows Credential Manager, macOS keychain, Linux Secret Service), `IMediaCentre` (system media controls on Windows and
 macOS; Linux has `Mpris`), `IReleaseSource` and `ISelfUpdater` (updates).
 
-`LocalLibrary` is one class in several files (`LocalLibrary.cs`, `.Metadata.cs`, `.Documents.cs`, `.Artwork.cs`) that implements
+`LocalLibrary` is one class in several files (`LocalLibrary.cs`, `.Metadata.cs`, `.Documents.cs`, `.Playlists.cs` and more) that implements
 several of these interfaces, because they all work on the same database.
 
 ## Where everything is wired

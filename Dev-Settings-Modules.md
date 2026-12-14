@@ -15,6 +15,7 @@ SettingsViewModel            <- the list of pages and the one that is open
     |-- LyricsSettingsViewModel
     |-- ShortcutsSettingsViewModel
     |-- ConnectionsSettingsViewModel
+    |-- PluginsSettingsViewModel
     '-- AboutViewModel
 ```
 
@@ -148,7 +149,7 @@ and names an icon that exists, and `LocalizationTests` that every key used exist
 
 - **One page, one topic.** If a page needs more than a screen, split it.
 - **Say what a setting does in plain words**, and mention privacy when it is about the network (see the Connections page).
-- **No donation or "supporter" things** anywhere in the app (a condition of the audio library's licence).
+- **No donation or "supporter" things** anywhere in the app.
 - **Offer a way back.** Settings that hide or disable things should say how to bring them back.
 
 Next: [[Dev Themes and Styles]].

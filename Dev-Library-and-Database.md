@@ -18,6 +18,10 @@ Everything has a **GUID v7** id, generated in code. Names and paths are never id
 | `MetadataDefinitions` | `MetadataDefinition` | What a custom field is (name, type, one or several values), shared by all songs. |
 | `MetadataEntries` | `MetadataEntry` | **Your** value of a custom field for one song (layer, key, JSON value). |
 | `MetadataDocuments` | `StoredMetadataDocument` | A metadata document kept exactly as written, with its origin (`sidecar`, `embedded`, `applied`) and layer. |
+| `Playlists`, `PlaylistEntries` | `Playlist`, `PlaylistEntry` | Your playlists and their songs in order. |
+| `Plays` | `PlayEntry` | The listening history. |
+| `MusicFolders` | `MusicFolder` | The folders you added, for rescanning. |
+| `PluginCovers` | `PluginCover` | Covers that plugins supplied. |
 
 The entities are in `Model/Entities.cs` and `Model/Metadata.cs`. Because a source is a URI and not a path, a remote source can
 be added later without changing the schema.
@@ -26,7 +30,7 @@ Two groups of tables are worth keeping apart in your head:
 
 - **Scanned data** (recordings, sources, releases, artists, credits, and the documents with origin `sidecar` and `embedded`):
   a rescan may rewrite it.
-- **Your data** (`MetadataDefinitions`, `MetadataEntries`, documents with origin `applied`): a rescan **never touches it**.
+- **Your data** (`MetadataDefinitions`, `MetadataEntries`, documents with origin `applied`, playlists, the history): a rescan **never touches it**.
 
 ## One class, several files
 
@@ -38,6 +42,9 @@ Two groups of tables are worth keeping apart in your head:
 | `LocalLibrary.Metadata.cs` | Custom fields (`IMetadataStore`) and file tags (`IFileTags`) |
 | `LocalLibrary.Documents.cs` | Documents: reading, applying, writing to files (`IDocumentStore`) and merging them into the song list |
 | `LocalLibrary.Artwork.cs` | Downloading linked covers (`IArtworkLinks`) |
+| `LocalLibrary.Albums.cs`, `.Artists.cs`, `.Folders.cs` | The album and artist pages, and the music folders |
+| `LocalLibrary.Playlists.cs`, `.PlaylistFiles.cs` | Playlists and M3U files |
+| `LocalLibrary.History.cs`, `.PluginCovers.cs`, `.Remove.cs` | Listening history, plugin covers, removing songs |
 | `TagReader.cs` | The **only** place that uses ATL (tags, covers, lyrics in tags, writing the `SHIRABE_METADATA` tag) |
 | `ArtworkCache.cs` | Cover files, named by the hash of their content |
 | `ReplayGainReader.cs` | A song's ReplayGain tags, for volume normalization |
@@ -49,14 +56,15 @@ Keeping ATL inside `TagReader` means the tag library could be swapped without to
 
 `ScanFolderAsync(folder)`:
 
-1. Lists the audio files (extensions in `AudioExtensions`).
+1. Lists the audio files (extensions in `AudioFiles.Extensions`, in Core).
 2. Loads what the database already knows about that folder **without change tracking** and refers to it by id. (An early version
    tracked everything and became quadratic: a rescan of 6000 files took 9 seconds. It is a few hundred milliseconds now.)
 3. For each file: if size, modified time and `ScannerVersion` are unchanged, skip the file (but check whether its sidecar
    changed, using `SidecarStamp`). Otherwise read the tags, update or add the recording, find or create the artist and release,
    save the cover, and read the documents next to and inside the file.
 4. Saves in batches of 200 and clears the change tracker each time.
-5. Marks files that were not seen as `IsMissing`. **Rows are never deleted**, because personal data hangs off them.
+5. Marks files that were not seen as `IsMissing`. **A scan never deletes rows**, because personal data hangs off them. Only
+   removing a song from the library does (`LocalLibrary.Remove.cs`), and that never touches the file.
 
 A file that cannot be read is reported in the result and does not stop the scan. So is a document that cannot be read.
 

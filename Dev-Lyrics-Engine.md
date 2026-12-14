@@ -51,7 +51,9 @@ what makes a seek back into an overlap restore both lines.
   comes from the **whitespace between spans** in the file (that is how Apple's files mark where a word ends); `LyricWord.SpaceAfter`
   records it, so a word sung in parts (`Syl`+`la`+`ble`) stays one word.
 - `ttm:role="x-bg"` spans are the background vocal: shown in brackets (the file's own are kept, others are added), with their own
-  word times if they have them. `x-translation` and `x-roman` spans are skipped for now.
+  word times if they have them. Inline `x-translation` and `x-roman` spans are skipped.
+- Translations and transliterations come from the head (`iTunesMetadata`), one `<text for>` per line's `itunes:key`: the
+  first language of each, and one that only repeats the line is dropped.
 - A break of **5 seconds or more** between lines (and the time before the first line) becomes a line with no text, `LyricsViewModel`
   shows it as three dots. It looks at the **latest end so far**, so an overlapping line does not fake a break, and it guesses
   nothing after a line with no end.
@@ -67,20 +69,21 @@ what makes a seek back into an overlap restore both lines.
 - Loads only **while the panel is open** (and when it opens, and when the song changes), cancelling an older look-up and dropping
   a late answer for a previous song.
 - `Lines` is a list of `LyricLineViewModel`; each has `IsCurrent`, word view models with `Progress` (0 to 1), background words,
-  `PauseProgress` for break dots, voice flags, and `IsShown`.
+  `PauseProgress` for break dots, voice flags, `IsPassed` (blurred) and `IsShown`. `CurrentIndex`, what the view keeps in
+  place, is the **earliest** line still being sung; `LatestIndex` is the last that started.
 - `Tick()` brings everything up to the **engine's clock** (`PlayerViewModel.EnginePosition`). `NeedsFrames` says when the view
   should call it every frame: the panel is open, the lyrics are timed, and the song is playing.
 - When it is *not* playing (paused), a seek still moves the line, through `PositionSeconds`. While frames run that 100 ms copy is
   ignored, so two clocks can never disagree and flip a line back.
-- It reads the settings: text size (`FontSize`), background vocals, break markers, and the **highlight delay**, which shifts the
-  clock before the question is asked.
+- It reads the settings: text size, background vocals, break markers, blur, translation and romanization, and the
+  **highlight delay**, which shifts the clock before the question is asked.
 - `SeekToLine` moves playback to a line's start (plain lines and breaks do nothing).
 
 ## The view
 
 - **A frame loop**, not a timer: `TopLevel.RequestAnimationFrame`. A timer at background priority is late and uneven when the UI
   is busy, which showed as stepping words (some are only 80 ms long). The loop runs only while something needs it.
-- The current line is kept **near the middle**, with a 300 ms glide (cubic ease-out) driven by the same frame loop. It jumps instead
+- The current line is kept **at the height the user chose**, with a 300 ms glide (cubic ease-out) driven by the same frame loop. It jumps instead
   of gliding when reduced motion is on, when the lyrics are new, or when the line is far away (a seek).
 - **Word fill.** Each word is **two plain text layers** in a grid: a dim one below and a bright one above, and the bright one is
   masked by a gradient (`WordFillConverter`) that follows `Progress`.
@@ -95,13 +98,12 @@ Please read these before changing the fill or the timing.
 - **Timers jitter, frames do not.** Use the frame clock for anything that follows the music.
 - **Overlap is real.** Lines starting before the previous one ends are common in real files (one test file has several). Never
   assume one current line.
-- **BASS reports the position being played, a few tens of milliseconds before the sound leaves the device.** That is what the
+- **The engine reports a position a few tens of milliseconds before the sound leaves the device.** That is what the
   *Highlight delay* setting is for.
 
 ### Open: macOS drift at changed speed
 
-On one Mac, lyrics were out of sync almost all the time with playback speed control on and **Keep pitch off** (the engine
-changes only the sample rate then, see [[Dev Playback]]). Seen up to version 0.5.0 and not since; the cause was never found. Start by checking
+On one Mac, lyrics were out of sync almost all the time with playback speed control on and **Keep pitch off**. Seen up to version 0.5.0 and not since; the cause was never found. Start by checking
 what `IAudioPlayer.Position` reports there against what is heard.
 
 ## Adding a lyrics source
@@ -117,7 +119,7 @@ Implement `ILyricsSource` (return `null` for "none", never throw to the caller).
 
 ## Adding to the format
 
-New things from TTML (translations, agent names) mean: parse them in `TtmlParser` into new optional members of `LyricLine`, expose
+New things from TTML (agent names, for instance) mean: parse them in `TtmlParser` into new optional members of `LyricLine`, expose
 them on `LyricLineViewModel`, show them in `LyricsView`, and add a switch in the lyrics settings.
 
 ## Tests

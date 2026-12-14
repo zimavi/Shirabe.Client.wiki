@@ -34,7 +34,7 @@ These come from the project brief (`CLAUDE.md`) and show up in review.
 
 ## Things that will not be accepted
 
-- Donation, "support us" or supporter features **inside the app** (a condition of the audio library's licence).
+- Donation, "support us" or supporter features **inside the app**.
 - Engagement tricks: infinite feeds, nagging, dark patterns. Shirabe is not a social network.
 - Telemetry or anything that sends what people listen to anywhere without being asked.
 
@@ -79,7 +79,7 @@ compiles; it is done when you have looked at it working.
 - The history uses short, lowercase, present-tense prefixes: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`. For example
   `feat: add lyrics settings page, word fill and group voices`.
 - **One idea per pull request**, small enough to review. Say what changed, why, how you checked it, and **what it does not do**.
-- Do not commit your own data, secrets, downloaded audio libraries (`native/` is git-ignored on purpose), or build output.
+- Do not commit your own data, secrets or build output.
 
 ## A checklist you can paste into a pull request
 
@@ -95,7 +95,8 @@ compiles; it is done when you have looked at it working.
 ## Licence
 
 Shirabe is under the **Apache License 2.0** (`LICENSE.txt`). By sending a change you agree that it is under the same licence.
-The audio library, BASS, is **separate** and not covered by it; see `NOTICE.txt` and `native/README.md`.
+The native audio libraries that come with Hibiki.Audio (FFmpeg, miniaudio and others) have their own licences; see
+`NOTICE.txt`.
 
 ## Where to go next
 

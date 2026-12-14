@@ -17,8 +17,9 @@ source, so some of it may be newer than the latest release.
 Run `Shirabe-win-Setup.exe`, or use `Shirabe-win.msi` if you prefer an installer with pages. The files are not signed, so
 Windows may show a SmartScreen warning: **More info → Run anyway**.
 
-> **Before you uninstall:** an app installed for you only (not for all users) shares its folder with your library.
-> Uninstalling can delete both. Copy `%LOCALAPPDATA%\Shirabe` somewhere else first.
+> Your library is kept apart from the app, in `%LOCALAPPDATA%\ShirabeData`, and uninstalling leaves it there. Versions
+> 0.1.0 to 0.2.0-beta.2 kept it inside the app's own folder: before you install over one or uninstall it, see
+> [[Troubleshooting]].
 
 ### Linux
 

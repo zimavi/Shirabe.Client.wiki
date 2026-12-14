@@ -6,11 +6,11 @@ something" without reading the whole code first. Read the first two, then jump t
 ## The 60-second version
 
 - Shirabe is a **C# / .NET 10** desktop app with an **[Avalonia](https://avaloniaui.net/) 12** interface.
-- Audio plays through **BASS** (via ManagedBass). The library is **SQLite** through Entity Framework Core. Tags are read with **ATL**.
+- Audio plays through **[Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio)** (FFmpeg, miniaudio, Signalsmith Stretch). The library is **SQLite** through Entity Framework Core. Tags are read with **ATL**.
 - Everything is wired **by hand** in one place (`App.axaml.cs`), with small interfaces in `Shirabe.Core` between the parts. No
   dependency injection container.
 - The UI follows MVVM. A `FooViewModel` is shown by the `FooView` next to it, found by **name**.
-- It is tested with xunit v3: **700+ tests**, and most of the app's logic can be tested without a window.
+- It is tested with xunit v3: **1300+ tests**, and most of the app's logic can be tested without a window.
 - It ships for Windows, Linux and macOS, packaged with Velopack, nfpm and dmgbuild by a GitHub workflow.
 
 ## Read in this order
@@ -50,7 +50,6 @@ Good starting points, roughly from small to bigger:
 
 - A new **setting** or **settings page** ([[Dev Settings Modules]]).
 - A new **theme** colour or a nicer default ([[Dev Themes and Styles]]).
-- Lyrics: translations from TTML files, or an online source ([[Dev Lyrics Engine]] explains where it plugs in).
-- The **Albums**, **Artists** and **Playlists** pages (the sidebar shows them disabled).
+- Lyrics: an online source ([[Dev Lyrics Engine]] explains where it plugs in).
 - Editing the title, artist and album of a song in the properties panel.
 - macOS: find out why lyrics drifted, up to version 0.5.0, with playback speed control on and Keep pitch off ([[Dev Lyrics Engine]]).

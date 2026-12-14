@@ -1,6 +1,6 @@
 # Dev: Testing
 
-Shirabe is built so that most of it can be tested **without a window, a sound card or a real music folder**. There are 700+
+Shirabe is built so that most of it can be tested **without a window, a sound card or a real music folder**. There are 1300+
 tests and they run in well under a minute.
 
 ## Running
@@ -21,7 +21,7 @@ a test fails, the name should already tell you what broke.
 | Pure logic (parsers, the queue, the timeline, the validator) | Plain unit tests, no setup. |
 | A view model | The view model with **fakes** for what it depends on (below). |
 | The library, scanning, documents | A **real SQLite database** in a temporary folder, and real small audio files. |
-| Playback itself | The real BASS engine (skipped if the native library is missing). |
+| Playback itself | The real engine on an output with no hardware. |
 | Something visual | Run the app and look (see "Trying changes safely"). Tests cannot see a screen. |
 
 ## Fakes
@@ -76,14 +76,8 @@ file held open elsewhere).
 
 ## Tests that need the sound engine
 
-They are in the `[Collection("BASS")]` collection, so they never run in parallel (BASS has process-wide state), and they
-skip themselves when the native library is missing:
-
-```csharp
-Assert.SkipUnless(IsBassAvailable(), "The BASS native library is missing, see native/README.md.");
-```
-
-The engine is started on BASS's "no sound" device, so tests make no noise.
+`HibikiAudioPlayerTests` run the real engine, decoder and time stretcher on an output with no hardware
+(`new HibikiAudioPlayer(() => new SilentOutput())`), so tests make no noise and need no sound card.
 
 ## Tests tied to a platform
 
