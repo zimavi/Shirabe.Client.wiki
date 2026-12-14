@@ -3,7 +3,7 @@
 ## macOS will not open the app
 
 Shirabe is not signed by a registered developer. Try to open it once, then go to **System Settings → Privacy & Security**
-and press **Open Anyway**.
+and press **Open Anyway**. Shirabe needs macOS 15 or later.
 
 If macOS says the app is **damaged** (releases up to 0.2.0-beta.2 may), and you downloaded it from the
 [releases page](https://github.com/zimavi/Shirabe.Client/releases), run this in Terminal:
@@ -12,10 +12,16 @@ If macOS says the app is **damaged** (releases up to 0.2.0-beta.2 may), and you 
 xattr -dr com.apple.quarantine /Applications/Shirabe.app
 ```
 
+## macOS asks for my password after an update
+
+Shirabe keeps your Last.fm sign-in, and anything a plugin saved as a secret, in the login keychain. It is not signed by a
+registered developer, so to macOS every version is a different app, which has to be allowed again. Enter your password and
+choose **Always Allow**; expect the question again after the next update. If you refuse, Shirabe cannot read what it saved.
+
 ## Lyrics are out of sync on macOS
 
-Seen with *Playback speed control* on and *Keep pitch* off. The cause is not yet known. Turn **Keep pitch** on, or turn
-speed control off (*Settings → Audio*).
+Seen on versions up to 0.5.0, with *Playback speed control* on and *Keep pitch* off. The cause was not found. Update
+Shirabe, or turn **Keep pitch** on, or turn speed control off (*Settings → Audio*).
 
 ## The window disappeared, or there is no tray icon (Linux)
 
@@ -29,7 +35,7 @@ The BASS_FX library could not be loaded. Release downloads include it; if you bu
 ## Last.fm asks me to sign in every time
 
 Shirabe keeps the sign-in only in the system's secure storage. On Linux that needs `libsecret` and an unlocked keyring (such
-as GNOME Keyring). On macOS it is not saved yet.
+as GNOME Keyring). On macOS it is the login keychain, which asks again after an update (see above).
 
 ## "Could not start the audio engine"
 

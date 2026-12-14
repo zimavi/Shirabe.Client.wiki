@@ -61,7 +61,7 @@ apart from a folder of its own and what you allow. The plugin's card says how it
 | Windows | An AppContainer | Nothing to install. The sandbox needs to read Shirabe's program folder, so Shirabe lets Windows' *ALL APPLICATION PACKAGES* read it. A plugin cannot start other programs and may use at most 512 MiB of memory. |
 | Linux | [bubblewrap](https://github.com/containers/bubblewrap) | The package `bubblewrap` must be installed. The `.deb` and `.rpm` packages require it; otherwise install it yourself. Ubuntu 24.04 and later may not let it work without an AppArmor profile. |
 | Linux, Flatpak | Flatpak's own sandbox | Nothing to install. A plugin that refuses to stop may keep running, still in its sandbox, after you switch it off or close Shirabe. |
-| macOS | None yet | Every plugin needs your permission to run without one. |
+| macOS | `sandbox-exec`, part of macOS | Nothing to install. A plugin can tell whether a file exists and how large it is, but not read it. A plugin that refuses to stop may keep running, still in its sandbox, after you close Shirabe. Apple calls this tool deprecated. |
 
 A sandbox does not stop everything: a plugin can still keep your processor busy, use memory (outside Windows), fill its own folder,
 and send what it knows to a server you allowed. A flaw in your system's sandbox would also get past it.
@@ -142,7 +142,7 @@ Inside Shirabe's data folder (see [[Your Library and Your Data]]):
 | Installed plugins | `plugins\<id>\` |
 | What a plugin keeps for itself | `plugin-data\<id>\` |
 | Your answers, order and plugin settings | `plugins.json` |
-| Plugin secrets | your system's secure storage, not a file. On macOS they are kept only until Shirabe closes, and the page says so |
+| Plugin secrets | your system's secure storage, not a file. On macOS that is the login keychain, which asks again after an update ([[Troubleshooting]]) |
 
 ## Limits
 

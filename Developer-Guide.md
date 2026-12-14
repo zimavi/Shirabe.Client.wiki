@@ -53,5 +53,4 @@ Good starting points, roughly from small to bigger:
 - Lyrics: translations from TTML files, or an online source ([[Dev Lyrics Engine]] explains where it plugs in).
 - The **Albums**, **Artists** and **Playlists** pages (the sidebar shows them disabled).
 - Editing the title, artist and album of a song in the properties panel.
-- macOS: storing the Last.fm sign-in in the Keychain (there is an `ISecretStore` for Windows and Linux).
-- macOS: find out why lyrics drift with playback speed control on and Keep pitch off ([[Dev Lyrics Engine]]).
+- macOS: find out why lyrics drifted, up to version 0.5.0, with playback speed control on and Keep pitch off ([[Dev Lyrics Engine]]).

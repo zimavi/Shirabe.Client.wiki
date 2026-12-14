@@ -52,13 +52,14 @@ plugin's `PluginHostApi` in Shirabe, and so through the permission checks.
 | `WindowsSandbox` | Windows | An AppContainer without capabilities per plugin, inside a job object (ends with Shirabe, one process, 512 MiB). The runner's folder is granted read and execute to *ALL APPLICATION PACKAGES*. |
 | `BubblewrapSandbox` | Linux | `bwrap` with every namespace unshared, a cleared environment, system folders read-only. |
 | `FlatpakSandbox` | Inside a Flatpak | `flatpak-spawn --sandbox --no-network`, started through the runner's `--launch` mode so it dies with Shirabe. |
+| `MacSandbox` | macOS | `sandbox-exec` with a deny-default profile and a cleared environment. No network, no keychain; nothing ties the runner's life to Shirabe's. |
 | `MissingSandbox` | Everything else | Always unavailable. |
 
 - A sandbox that cannot be set up throws `SandboxUnavailableException`. So does a restricted runner that never says hello (no
   plugin code has run yet). Only then may the user allow running without one (`PluginSandbox.None`).
 - A sandbox lets a plugin read the whole folder the runner is in, so Shirabe refuses when that is a shared place such as the
   home or Downloads folder.
-- On Linux the runner **closes the file descriptors it inherited** before loading anything: bubblewrap passes them on.
+- On Linux and macOS the runner **closes the file descriptors it inherited** before loading anything.
 - On Linux the runners are started from one long-lived thread, because `--die-with-parent` is tied to the starting thread.
 - **Known limit:** the Flatpak portal only sends `SIGINT`, so a plugin that ignores it and blocks its exit outlives Shirabe,
   still confined.
@@ -147,13 +148,13 @@ Say a plugin should be able to offer something new. In order:
 - `PluginManagerTests` (install, answers, reload, unload and leak detection), `PluginGatingTests` (each permission granted and
   denied, redirects), `PluginSettingsTests`, `PluginPlayerTests`, and one test class per kind
   (`PluginLyricsSourceTests`, `PluginCoverTests`, `PluginMetadataTests`).
-- Plugin tests run the fixture **in the real sandbox** of Windows and Linux (so Linux needs `bubblewrap`), and without one on
-  macOS. `WindowsSandboxTests` and `LinuxSandboxTests` try to get out, also without the sandbox to show the attempts can
-  succeed; CI runs them without skips. `PluginIpcTests`, `PluginRunnerTests` and `PluginHttpBrokerTests` cover the protocol and
+- Plugin tests run the fixture **in the real sandbox** of Windows, Linux (which needs `bubblewrap`) and macOS.
+  `WindowsSandboxTests`, `LinuxSandboxTests` and `MacSandboxTests` try to get out, also without the sandbox to show the
+  attempts can succeed; CI runs them without skips. `PluginIpcTests`, `PluginRunnerTests` and `PluginHttpBrokerTests` cover the protocol and
   the process, `PluginSandboxTests` and `PluginFullAccessTests` the two permissions to run unrestricted.
 - Unloading (full access) is checked with a weak reference, so these tests are sensitive to anything that keeps the plugin alive. If a new test
   makes `Disabling_unloads_a_well_behaved_plugin_completely` flaky, look for something holding the context before you loosen it.
 
 ## Later
 
-A sandbox for macOS, a limit on how often a plugin may notify, signed plugins and a plugin index.
+A limit on how often a plugin may notify, signed plugins and a plugin index.

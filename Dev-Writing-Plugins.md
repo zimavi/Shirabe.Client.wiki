@@ -269,7 +269,7 @@ Small, working, and copy-friendly, in [`samples/`](https://github.com/zimavi/Shi
 - Try with every permission switched off, then on one by one, while a song plays.
 - Work on a **separate library** (`SHIRABE_LIBRARY_DB`, see [[Your Library and Your Data]]), and note that plugin secrets are in
   the system's credential store, shared with your real profile. Remove the plugin with *delete what it saved* when you are done.
-- On Linux, install `bubblewrap`. On macOS there is no sandbox yet: press **Run without a sandbox...** on your card.
+- On Linux, install `bubblewrap`. Windows and macOS bring their own sandbox.
 - **A debugger cannot attach to a sandboxed plugin**, because the sandbox switches .NET diagnostics off. To debug, add
   `"isolation": "inprocess"` to the developer folder's `plugin.json`, allow full access, and attach to Shirabe. Take the line out
   again, and test in the sandbox, before you publish.
@@ -284,7 +284,7 @@ Each plugin runs in a process of its own that the system restricts ([[Plugins]] 
 |---|---|
 | Files | You can write `Host.DataFolder` and read your own files. The user's other files are out of reach. |
 | Network | Only `Host.Http`, to hosts the user allowed. |
-| Other programs | Do not count on starting them. On Windows you cannot; on Linux they run inside the sandbox. |
+| Other programs | Do not count on starting them. On Windows you cannot; on Linux and macOS they run inside the sandbox. |
 | Secrets | Only `Host.Secrets`; the system's secure storage is out of reach. |
 | Environment | Do not count on environment variables. |
 | Size | On Windows at most 512 MiB of memory. One message to Shirabe, such as a provider's answer, at most 1 MiB. |

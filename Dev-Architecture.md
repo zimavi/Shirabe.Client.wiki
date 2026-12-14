@@ -43,7 +43,8 @@ For example, the UI talks to `IAudioPlayer`, not to BASS; to `ILibrary` and `IDo
 | `ILyricsSource` | Find lyrics for a song | `LocalLyricsSource` (Library) |
 
 The client has a few interfaces of its own in `Services`, for things that differ by platform or build: `ISecretStore`
-(Windows Credential Manager, Linux Secret Service, nothing on macOS yet), `IReleaseSource` and `ISelfUpdater` (updates).
+(Windows Credential Manager, macOS keychain, Linux Secret Service), `IMediaCentre` (system media controls on Windows and
+macOS; Linux has `Mpris`), `IReleaseSource` and `ISelfUpdater` (updates).
 
 `LocalLibrary` is one class in several files (`LocalLibrary.cs`, `.Metadata.cs`, `.Documents.cs`, `.Artwork.cs`) that implements
 several of these interfaces, because they all work on the same database.

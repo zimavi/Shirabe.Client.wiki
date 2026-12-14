@@ -4,7 +4,7 @@ This page takes you from nothing to music playing.
 
 ## What you need
 
-- **Windows** (64-bit), **Linux** (x86-64) or **macOS** (Apple silicon).
+- **Windows** (64-bit), **Linux** (x86-64) or **macOS** 15 or later (Apple silicon).
 - Nothing else: the downloads bring everything they need. (To build from source instead, see [[Dev Getting Started]].)
 
 ## Install
@@ -39,6 +39,9 @@ do). `libsecret` and a keyring are only needed to remember a Last.fm sign-in.
 3. Go to **System Settings → Privacy & Security** and press **Open Anyway**. You only do this on the first launch.
 
 If macOS says the app is *damaged*, see [[Troubleshooting]].
+
+After an update, macOS may ask for your password before Shirabe can use your saved Last.fm sign-in again. See
+[[Troubleshooting]].
 
 ## Add your music
 

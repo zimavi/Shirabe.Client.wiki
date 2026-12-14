@@ -45,4 +45,4 @@ quickly: how it is built, how to add a setting, how the lyrics engine works, how
 | Themes, cover-coloured accent, keyboard shortcuts, partly translated interface | Light themes |
 | Discord status, Last.fm scrobbling, self-update | A server, accounts, sharing |
 | Writing richer info next to a song or into its tags | The timeline that changes the display during a song |
-| Plugins for lyrics, covers, metadata and playback | A plugin catalogue, signed plugins, a plugin sandbox on macOS |
+| Plugins for lyrics, covers, metadata and playback | A plugin catalogue, signed plugins |

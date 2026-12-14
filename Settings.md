@@ -94,7 +94,8 @@ refused. **Reset all shortcuts** brings back these:
 | Home, Songs, Albums, Studio | Ctrl+1, 2, 3, 4 | Cmd+1, 2, 3, 4 |
 | Settings | Ctrl+, | Cmd+, |
 
-**Esc** also closes the lyrics or queue panel. The keyboard's media keys work while the Shirabe window is active.
+**Esc** also closes the lyrics or queue panel. The keyboard's media keys also work while Shirabe is in the
+background or hidden, and the song shows in the system's media controls.
 
 ## Connections
 
@@ -109,8 +110,8 @@ refused. **Reset all shortcuts** brings back these:
   connected, **Scrobble what I play** sends the artist, title, album, length and start time of songs you play, and a short
   message in the title bar says how each scrobble went. A song counts if it is longer than 30 seconds and you have heard
   half of it or four minutes. Dropped files and songs without a real artist and title tag are skipped. A scrobble that
-  fails (offline, for instance) is not retried later. If a sign-in cannot be stored securely (always the case on macOS for
-  now) you sign in again after each start. Release downloads include Last.fm; builds made without an API key do not.
+  fails (offline, for instance) is not retried later. If a sign-in cannot be stored securely you sign in again after each
+  start. Release downloads include Last.fm; builds made without an API key do not.
 - **Check for updates**: at startup, asks GitHub whether a newer version is out. In versions after 0.2.0-beta.2, a copy
   installed with the Windows installers, as an AppImage in a folder you can write to, or from the macOS `.dmg` into
   Applications can then **Update** and restart by itself (stable releases only). Other copies are told about the release.

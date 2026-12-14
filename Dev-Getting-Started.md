@@ -3,7 +3,7 @@
 ## What you need
 
 - The **.NET 10 SDK**.
-- Windows, Linux or macOS. The app runs on all three; most development and testing happens on Windows.
+- Windows, Linux or macOS (15 or later). The app runs on all three; most development and testing happens on Windows.
 - On Linux, `fontconfig` to run it, and `libsecret` with a keyring if you want the Last.fm sign-in to be kept.
 - An IDE you like (Rider and Visual Studio both work), or just a terminal.
 
