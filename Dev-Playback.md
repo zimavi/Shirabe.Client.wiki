@@ -43,6 +43,18 @@ changes. Anything that must react to "a song was loaded" (Discord presence, lyri
 - For anything that needs better than 100 ms (lyrics), read **`EnginePosition`** directly, on the display's frame clock. See
   [[Dev Lyrics Engine]].
 
+## Video
+
+The picture is separate from the sound and only follows it. `IVideoPlayer` (Core) is implemented by `HibikiVideoPlayer`
+(`Shirabe.Audio`) on `Hibiki.Audio.Video`; it reads `IAudioPlayer.Position` as its clock, so seeking and speed need nothing
+extra. `PlayerViewModel` loads it with whatever the audio has, and closes it with the audio so that tags can be written.
+
+- **Where a video comes from**, first that has pictures: files beside the song (`LocalVideoSource`), the song's own file,
+  then the metadata links (`VideoCache` in `Shirabe.Library`, at most two downloads per song).
+- **Nothing is decoded or downloaded unless it can be seen**: `SetActiveAsync` follows immersive mode and the Song | Video
+  choice. Loading another song cancels a download.
+- `VideoView` draws the newest frame on the display's frame clock.
+
 ## Speed, effects and loudness
 
 - **Speed** (`IAudioPlayer.Speed`, 0.5 to 2), `KeepPitch` and `PitchShift` (±12 semitones) belong to the engine.

@@ -27,7 +27,8 @@ dotnet test --filter-class "*LyricsViewModelTests"
 ### The native audio libraries
 
 Playback uses [Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio), a NuGet package that brings its own native libraries
-(FFmpeg, miniaudio, Signalsmith Stretch) for Windows x64, Linux x64 and macOS on Apple silicon. There is nothing to
+(FFmpeg, miniaudio, Signalsmith Stretch; for video, a second FFmpeg with dav1d) for Windows x64, Linux x64 and macOS on
+Apple silicon. There is nothing to
 download by hand. If they cannot be loaded, the app says "Could not start the audio engine".
 
 ### Last.fm keys

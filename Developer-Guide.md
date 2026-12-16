@@ -6,7 +6,7 @@ something" without reading the whole code first. Read the first two, then jump t
 ## The 60-second version
 
 - Shirabe is a **C# / .NET 10** desktop app with an **[Avalonia](https://avaloniaui.net/) 12** interface.
-- Audio plays through **[Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio)** (FFmpeg, miniaudio, Signalsmith Stretch). The library is **SQLite** through Entity Framework Core. Tags are read with **ATL**.
+- Audio plays through **[Hibiki.Audio](https://github.com/zimavi/Hibiki.Audio)** (FFmpeg, miniaudio, Signalsmith Stretch), video through its `Hibiki.Audio.Video`. The library is **SQLite** through Entity Framework Core. Tags are read with **ATL**.
 - Everything is wired **by hand** in one place (`App.axaml.cs`), with small interfaces in `Shirabe.Core` between the parts. No
   dependency injection container.
 - The UI follows MVVM. A `FooViewModel` is shown by the `FooView` next to it, found by **name**.

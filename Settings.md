@@ -49,6 +49,7 @@ so close them to reach everything.)
 - **Reduce motion**: turns off fades and slides, including the lyrics scrolling. Use it if animation bothers you.
 - **Background moves to the music**: in immersive mode, the colours behind the song swell with its sound (*Off*, *Subtle*
   or *Lively*).
+- **Decode video on the graphics card** (on by default; Windows and macOS only). Turn it off if a video looks broken.
 - **Christmas mode**: festive colours, snow and quiet sounds, each with its own switch. *Automatic* turns it on from
   1 December to 7 January.
 
@@ -122,6 +123,9 @@ background or hidden, and the song shows in the system's media controls.
   sends the artist and album *names* only). If the song's own metadata names a cover, that is used instead.
 - **Download linked artwork**: if a song's metadata points to a cover on a website, Shirabe downloads it when the song is
   shown and keeps a copy. The website can see that someone looked. On by default.
+- **Download linked videos**: if a song's metadata points to a video on a website, Shirabe downloads it when you choose
+  Video for the song, at most 500 MB each. It keeps up to 2 GB and removes those watched longest ago. The website can see
+  that someone looked. On by default; a video already downloaded still plays when this is off.
 - **Last.fm**: **Connect** opens Last.fm's website, where you allow access; Shirabe never sees your password. While
   connected, **Scrobble what I play** sends the artist, title, album, length and start time of songs you play, and a short
   message in the title bar says how each scrobble went. A song counts if it is longer than 30 seconds and you have heard

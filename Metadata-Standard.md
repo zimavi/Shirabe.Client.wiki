@@ -7,8 +7,8 @@
 > (reading, checking and writing documents); Shirabe's Studio, song properties and library use it. Sections 1 to 7 and 9 to 13 are in
 > use, except that personal documents do not yet change what the songs list shows (section 10.3 is applied to the canonical
 > and community layers and the file's tags). **Section 8, the presentation timeline, is specified but no player shows it yet.**
-> New in 0.2: the `video` field (section 7.4). Shirabe.Metadata reads and checks it; Shirabe does not yet fetch or play
-> linked videos.
+> New in 0.2: the `video` field (section 7.4). Shirabe.Metadata reads and checks it, and Shirabe's immersive mode plays
+> linked videos (versions after 0.6.1).
 
 Shirabe treats music as more than audio files and tags. Credits, artwork, context and personal notes are structured
 data that belong to a music *entity*, not to a file. And a recording does not have to look the same from its first
@@ -196,7 +196,7 @@ dead. A link failing never breaks the rest of the document.
   image or video of a type the client supports.
 - Fetching reveals the user's address, and that they looked at this subject, to whoever hosts the link. A client MUST
   let the user turn remote fetching off, and MUST NOT fetch before the picture or video is about to be shown. Shirabe
-  fetches linked pictures by default, with a switch in its settings.
+  fetches linked pictures and videos by default, with a switch in its settings for each.
 
 ### 7.3 Rights
 

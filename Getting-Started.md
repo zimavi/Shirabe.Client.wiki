@@ -69,6 +69,21 @@ Shirabe remembers the last song, its position, the volume, shuffle and repeat, a
 On Windows and macOS, closing the window leaves Shirabe playing in the tray; **Quit** from the tray icon ends it. On Linux
 closing the window quits. Either can be changed in [[Settings]].
 
+## Watch a video
+
+In versions after 0.6.1, immersive mode (press **F**) shows a **Song | Video** switch for a song that has a video.
+Shirabe looks, in this order, for:
+
+1. a file with the **same name as the song** next to it (`Song.flac` and `Song.webm`; also `.mkv`, `.mp4`, `.m4v`,
+   `.mov`, `.ogv`);
+2. video inside the song's own file;
+3. a link in the song's metadata ([[Metadata Format in Plain Words]]). It is downloaded when you choose Video, and the
+   cover stays up until it has arrived.
+
+**Which videos play:** VP8, VP9, AV1 and Theora. Most `.mp4` music videos are H.264, which Shirabe cannot show; a `.webm`
+of the same video usually works. You hear your audio file, never the video's sound, so the video should start where the
+song starts. The speech-bubble button shows the lyrics as a caption over the picture.
+
 ## Other ways to play something
 
 - **Drop an audio file** onto the Home page to play it without adding it to your library.

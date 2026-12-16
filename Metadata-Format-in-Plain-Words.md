@@ -96,7 +96,8 @@ Why a link? Documents stay small, and the picture stays with whoever owns it. A 
 - Downloading tells the website that someone looked, so there is a switch for it in *Settings → Connections*.
 
 A **video** is a link too: `video` is a list of them, each with a `label`, and a player takes the first one it can play.
-You still hear your own audio file. Shirabe reads these links but does not play them yet.
+You still hear your own audio file. Shirabe downloads one when you choose *Video* for the song; the switch for that is
+in *Settings → Connections*.
 
 ## Your own fields
 

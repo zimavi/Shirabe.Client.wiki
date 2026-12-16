@@ -19,6 +19,7 @@ Uninstalling on Windows leaves this folder where it is; delete it yourself if yo
 |---|---|
 | Your library: songs, albums, playlists, listening history, your own fields | `library.db` (a normal SQLite file) |
 | Covers taken out of your songs, covers downloaded for them, and playlist pictures | `artwork\` |
+| Videos downloaded from links (2 GB at most) | `video\` |
 | Your equalizer presets | `presets\` |
 | Your settings | `settings.json` |
 | The song that was playing, its position, volume, shuffle, repeat | `session.json` |
@@ -71,6 +72,8 @@ Little, and all of it optional. The switches are in [[Settings]] under *Connecti
 - **Linked covers.** A song's metadata can point to a cover picture on a website. If you allow it, Shirabe downloads that
   picture the first time the song is shown, checks it, and keeps a copy in `artwork\`. The website can see that someone
   looked at it. On by default.
+- **Linked videos.** The same for a video that a song's metadata points to, but only once you choose *Video* for the song.
+  It is kept in `video\`. On by default.
 - **Cover lookup for Discord.** Only if the Discord status is on: asks your cover plugins, then Apple's public iTunes
   search, for a cover picture for the card. iTunes gets the artist and album *names*, never files.
 - **Discord.** The status itself only talks to the Discord program on your computer.

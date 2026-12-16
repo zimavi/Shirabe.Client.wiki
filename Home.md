@@ -39,7 +39,7 @@ quickly: how it is built, how to add a setting, how the lyrics engine works, how
 | Works today | Not yet |
 |---|---|
 | Scanning folders; songs, albums, artists and playlists; queue, shuffle, repeat | Built-in online lyrics |
-| Synced lyrics with word-by-word fill (`.lrc`, `.ttml`), translations from `.ttml`, immersive mode | Editing the title, artist and album themselves |
+| Synced lyrics with word-by-word fill (`.lrc`, `.ttml`), translations from `.ttml`, immersive mode with video | Editing the title, artist and album themselves |
 | Song properties, your own fields, Studio | Light themes |
 | Gapless playback, crossfade, speed and pitch, reverb, parametric equalizer, volume normalization | A server, accounts, sharing |
 | Themes, cover-coloured accent, keyboard shortcuts, partly translated interface | The timeline that changes the display during a song |

@@ -68,6 +68,16 @@ The library remembers where a file *was*. Add the folder again.
    browser will show if the XML is broken.
 5. The panel says "No lyrics for this song" and tells you where they can go: that is also the answer if nothing was found.
 
+## There is no Video switch, or no picture
+
+- The switch is in **immersive mode** (press **F**), and only for a song that has a video.
+- A file beside the song needs **exactly the song's name**. On Linux its ending must be in lower case.
+- The format must be VP8, VP9, AV1 or Theora. H.264 and HEVC, which most `.mp4` files are, show nothing.
+- The song's details (the *i* button) say when a video was found but cannot be played, or could not be downloaded. Play
+  the song again to retry a download.
+- A linked video needs *Settings → Connections → Download linked videos*.
+- If the picture is broken or black, turn off *Settings → Appearance → Decode video on the graphics card*.
+
 ## The highlight comes too early or too late
 
 *Settings → Lyrics → Highlight delay.* Raise it if the words light up before you hear them, lower it if after. A small
