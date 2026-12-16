@@ -1,4 +1,4 @@
-# Shirabe Metadata Format, draft 0.1
+# Shirabe Metadata Format, draft 0.2
 
 > **Status: draft.** Anything may change until 1.0. Want the friendly version first? Read [[Metadata Format in Plain Words]].
 > The reasons behind each rule, and the questions still open, are on [[Metadata Design Decisions]].
@@ -7,6 +7,8 @@
 > (reading, checking and writing documents); Shirabe's Studio, song properties and library use it. Sections 1 to 7 and 9 to 13 are in
 > use, except that personal documents do not yet change what the songs list shows (section 10.3 is applied to the canonical
 > and community layers and the file's tags). **Section 8, the presentation timeline, is specified but no player shows it yet.**
+> New in 0.2: the `video` field (section 7.4). Shirabe.Metadata reads and checks it; Shirabe does not yet fetch or play
+> linked videos.
 
 Shirabe treats music as more than audio files and tags. Credits, artwork, context and personal notes are structured
 data that belong to a music *entity*, not to a file. And a recording does not have to look the same from its first
@@ -28,9 +30,9 @@ The key words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-edi
 - Say where each piece of information came from.
 - Be small enough to implement in an afternoon in any language: plain JSON, no schema language required.
 
-**Non-goals for 0.1**
+**Non-goals for 0.2**
 
-- Audio or image *content*. The format only points at it.
+- Audio, image or video *content*. The format only points at it.
 - Lyrics and annotations. They are planned as extensions (section 14).
 - Tools for authoring presentations. The format has to be writable by hand and by any tool.
 - How documents are synchronised or federated between servers.
@@ -40,7 +42,7 @@ The key words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-edi
 
 | Term | Meaning |
 |---|---|
-| **Subject** | The entity a document is about: a `recording` in 0.1. `release` and `artist` use the same envelope and get their fields in a later version. |
+| **Subject** | The entity a document is about: a `recording` in 0.2. `release` and `artist` use the same envelope and get their fields in a later version. |
 | **Document** | A JSON object that makes statements about one subject, from one source, in one layer. |
 | **Layer** | `canonical`, `community` or `personal`: whose statements these are (section 10). |
 | **Field** | A named statement inside a document: `title`, `credits`, `presentation`, `local:mood`. |
@@ -57,7 +59,7 @@ A document is a UTF-8 JSON object, usually saved with the extension `.shirabe.js
 ```json
 {
   "format": "shirabe.metadata",
-  "version": "0.1",
+  "version": "0.2",
   "subject": {
     "type": "recording",
     "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55",
@@ -75,7 +77,7 @@ A document is a UTF-8 JSON object, usually saved with the extension `.shirabe.js
 |---|---|---|
 | `format` | yes | Always `"shirabe.metadata"`. Lets a reader recognise the file. |
 | `version` | yes | Format version as `"MAJOR.MINOR"` (section 12). |
-| `subject.type` | yes | `"recording"` in 0.1. |
+| `subject.type` | yes | `"recording"` in 0.2. |
 | `subject.id` | yes | Stable identifier of the subject: a UUID (any version; Shirabe mints version 7). Never a title or a path. |
 | `subject.identifiers` | no | External identifiers, used to match the same subject across libraries, where `id` differs. Each is `{ "scheme", "value" }`. |
 | `layer` | yes | `"canonical"`, `"community"` or `"personal"`. |
@@ -116,7 +118,8 @@ Field names without a colon belong to this specification. Applications MUST NOT 
 | `credits` | credit | yes | Who did what, section 6. |
 | `releases` | object | yes | Where the recording was published: `{ "title", "date"?, "disc"?, "track"?, "id"? }`. `id` is the release's own identifier when known. |
 | `artwork` | link | yes | Pictures: covers, booklet pages, photographs. Section 7. |
-| `links` | link | yes | Other pages about the recording (an artist's notes, a video). Section 7. |
+| `video` | link | yes | Videos that show the recording, such as a music video, best first. Section 7.4. |
+| `links` | link | yes | Other pages about the recording (an artist's notes, an article). Section 7. |
 | `description` | text | no | Context in the artist's or contributor's own words. |
 | `presentation` | timeline | no | What changes on screen while the recording plays. Section 8. Optional: a recording without one is shown normally. |
 
@@ -172,7 +175,7 @@ the content: documents stay small, and the content stays with whoever holds the 
 | `mime` | no | Expected media type. |
 | `sha256` | no | Lowercase hex SHA-256 of the exact bytes. Strongly recommended for artwork (section 7.1). |
 | `width`, `height` | no | Pixels, a hint for choosing between several pictures. |
-| `label` | no | Text shown to people. Required in `links`, since a link on its own says nothing. |
+| `label` | no | Text shown to people. Required in `links` and `video`, since a link on its own says nothing. |
 | `rights` | no | Section 7.3. |
 
 ### 7.1 Integrity and caching
@@ -188,11 +191,12 @@ dead. A link failing never breaks the rest of the document.
 - Only `https` URLs. A client MUST ignore `http`, `ftp`, `data`, `javascript` and any other scheme, **and `file`** in
   documents of any layer except `personal`; in a personal document, `file:` refers to the user's own machine and is
   allowed. URLs MUST NOT carry credentials.
-- Treat the response as untrusted: follow at most 3 redirects, give up on responses larger than 10 MiB (or the
-  client's own lower limit), and only show data that decodes as an image of a type the client supports.
+- Treat the response as untrusted: follow at most 3 redirects, give up on pictures larger than 10 MiB (or the
+  client's own lower limit) and on videos larger than a limit the client sets, and only show data that decodes as an
+  image or video of a type the client supports.
 - Fetching reveals the user's address, and that they looked at this subject, to whoever hosts the link. A client MUST
-  let the user turn remote fetching off, and MUST NOT fetch before the picture is about to be shown. Shirabe fetches
-  linked pictures by default, with a switch in its settings.
+  let the user turn remote fetching off, and MUST NOT fetch before the picture or video is about to be shown. Shirabe
+  fetches linked pictures by default, with a switch in its settings.
 
 ### 7.3 Rights
 
@@ -201,7 +205,24 @@ members: `license` (an SPDX identifier, `"all-rights-reserved"` or `"unknown"`),
 URL showing where the permission comes from). Absent means `"unknown"`.
 
 A link does not grant anyone permission to copy or redistribute what it points to. A client MAY display linked
-artwork to its own user, and MUST NOT re-upload or republish it on the strength of a link alone.
+artwork or video to its own user, and MUST NOT re-upload or republish it on the strength of a link alone.
+
+### 7.4 Video
+
+`video` lists videos that show the recording itself. Order matters: a client takes the first one it can play.
+
+```json
+"video": [
+  { "url": "https://example.com/video/example-song.webm", "label": "Music video", "mime": "video/webm; codecs=\"vp9\"" }
+]
+```
+
+- The recording's own audio is what is heard; sound inside the video is not played.
+- The video starts together with the recording. 0.2 has no offset between the two.
+- `mime` SHOULD be given, with the `codecs` parameter, so that a client can skip what it cannot play without
+  downloading it.
+- `sha256` and `rights` work as for pictures.
+- Which codecs a client plays is its own choice. Shirabe plays royalty-free codecs only: VP8, VP9, AV1 and Theora.
 
 ## 8. Presentation timeline
 
@@ -395,11 +416,11 @@ The value of a field for a subject is found **field by field**:
    file itself (read by the application, section 13).
 2. The first one that **has a value** for the field supplies it. A field has no value when it is absent, `null`, an
    empty string or an empty list.
-3. A field that is a list (`credits`, `artwork`, `releases`) or a timeline (`presentation`) comes whole from the layer
-   that supplies it, never merged item by item, so the result is never a mixture nobody wrote.
+3. A field that is a list (`credits`, `releases`, `artwork`, `video`, `links`) or a timeline (`presentation`) comes
+   whole from the layer that supplies it, never merged item by item, so the result is never a mixture nobody wrote.
 
 So the file's own tags fill exactly the fields that no document provides, and nothing else. A layer other than the
-tags cannot say "this field is blank" in 0.1: an empty value counts as missing, and the next layer fills it.
+tags cannot say "this field is blank" in 0.2: an empty value counts as missing, and the next layer fills it.
 
 The order of the layers is the recommendation of this specification. An application or instance with a reason may
 choose differently, but the personal layer MUST always come first.
@@ -465,7 +486,7 @@ A reader SHOULD refuse embedded values larger than 1 MiB. A timeline of a few hu
 - **Privacy.** Files and folders get shared. A `personal` document SHOULD NOT be embedded or written next to audio
   except when the user explicitly asks for that, because its notes and private fields would travel with the file.
 
-A **server API** is a further home. It is not part of 0.1.
+A **server API** is a further home. It is not part of 0.2.
 
 ## 14. Reserved for later versions
 
@@ -484,7 +505,7 @@ These names are reserved and will be specified in their own versions, using the 
 ```json
 {
   "format": "shirabe.metadata",
-  "version": "0.1",
+  "version": "0.2",
   "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
   "layer": "personal",
   "source": { "kind": "user", "created": "2026-11-22T18:04:00Z", "updated": "2026-11-22T18:30:12Z" },
@@ -509,7 +530,7 @@ joins at 1:32.5 and leaves at 3:20, the cover changes for the bridge, and the gu
 ```json
 {
   "format": "shirabe.metadata",
-  "version": "0.1",
+  "version": "0.2",
   "subject": {
     "type": "recording",
     "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55",
@@ -532,6 +553,7 @@ joins at 1:32.5 and leaves at 3:20, the cover changes for the bridge, and the gu
         "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
         "rights": { "license": "CC-BY-4.0", "holder": "Example Artist" } }
     ],
+    "video": [ { "url": "https://example.com/video/example-song.webm", "label": "Music video", "mime": "video/webm; codecs=\"vp9\"" } ],
     "links": [ { "url": "https://example.com/about-example-song", "label": "Why I wrote this" } ],
     "description": "Written on a night train. The guitar line is the sound of the carriage.",
     "presentation": {

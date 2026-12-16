@@ -18,7 +18,7 @@ A document is about **one song** (the format calls it a *recording*), comes from
 ```json
 {
   "format": "shirabe.metadata",
-  "version": "0.1",
+  "version": "0.2",
   "subject": { "type": "recording", "id": "0192f0a8-7c1e-7a53-9d0e-3b6f2a1c4d55" },
   "layer": "personal",
   "source": { "kind": "user", "created": "2026-11-22T18:04:00Z" },
@@ -33,7 +33,7 @@ What the parts mean:
 
 | Part | In plain words |
 |---|---|
-| `format`, `version` | "This is a Shirabe metadata document, version 0.1." Lets a program recognise it. |
+| `format`, `version` | "This is a Shirabe metadata document, version 0.2." Lets a program recognise it. |
 | `subject.id` | The song's **identity**: a unique id, never a title or a file path (titles change, files move). |
 | `layer` | Whose statements these are: `personal`, `canonical` or `community`. See below. |
 | `source` | Where the document came from: you (`user`), the artist (`artist`), a service (`instance`) or an `import`. |
@@ -52,7 +52,8 @@ These **core fields** have no prefix:
 | `credits` | Who did what (below). |
 | `releases` | Where it was published: album title, date, disc, track number. |
 | `artwork` | Pictures: front cover, back, booklet, disc, artist photo. |
-| `links` | Other pages about the song: the artist's notes, a video. |
+| `video` | Videos of the song, such as a music video. |
+| `links` | Other pages about the song: the artist's notes, an article. |
 | `description` | A few words of context, in the author's own voice. |
 | `presentation` | A timeline of what to show while the song plays. Specified, but not implemented yet. |
 
@@ -93,6 +94,9 @@ Why a link? Documents stay small, and the picture stays with whoever owns it. A 
 - `rights` (optional) says who owns the picture and under what licence. A link is **not permission**: showing a picture to
   you is fine, republishing it is not.
 - Downloading tells the website that someone looked, so there is a switch for it in *Settings → Connections*.
+
+A **video** is a link too: `video` is a list of them, each with a `label`, and a player takes the first one it can play.
+You still hear your own audio file. Shirabe reads these links but does not play them yet.
 
 ## Your own fields
 

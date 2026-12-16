@@ -56,6 +56,12 @@ files work exactly as before; a link is one more place a cover can come from.
 | A bad document points somewhere nasty | `https` only, at most three redirects, a size limit, and it must really be an image. |
 | A link looks like permission | `rights` is separate and defaults to "unknown". A link never allows republishing. |
 
+### Videos are a list of links (Decided)
+`video` works like `artwork`: several links, each with a label, and a player takes the first one it can play. A list lets
+one document offer a second format without a new field. The video is downloaded before it plays, and its sound is ignored,
+so what you hear stays your own file.
+*Rejected:* a single link (no way to offer a fallback). *Not yet:* an offset for a video that does not start with the song.
+
 ### Rights per kind of content (Decided)
 Audio, lyrics, artwork and extras have separate rights. For artwork that is `rights` on a link. Audio and lyrics get theirs
 in their own versions.
