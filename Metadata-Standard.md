@@ -222,7 +222,8 @@ artwork or video to its own user, and MUST NOT re-upload or republish it on the 
 - `mime` SHOULD be given, with the `codecs` parameter, so that a client can skip what it cannot play without
   downloading it.
 - `sha256` and `rights` work as for pictures.
-- Which codecs a client plays is its own choice. Shirabe plays royalty-free codecs only: VP8, VP9, AV1 and Theora.
+- Which codecs a client plays is its own choice. Shirabe includes decoders for royalty-free codecs only (VP8, VP9, AV1
+  and Theora), and plays H.264 and H.265 where the operating system can decode them.
 
 ## 8. Presentation timeline
 

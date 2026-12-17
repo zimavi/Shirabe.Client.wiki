@@ -72,11 +72,13 @@ The library remembers where a file *was*. Add the folder again.
 
 - The switch is in **immersive mode** (press **F**), and only for a song that has a video.
 - A file beside the song needs **exactly the song's name**. On Linux its ending must be in lower case.
-- The format must be VP8, VP9, AV1 or Theora. H.264 and HEVC, which most `.mp4` files are, show nothing.
+- *Settings → Codecs* lists the formats that play on this computer. H.264 and H.265 (HEVC), which most `.mp4` files are,
+  need the system's decoders: there are none on Linux yet, on Windows H.265 needs Microsoft's "HEVC Video Extensions",
+  and 10-bit H.264 does not play.
 - The song's details (the *i* button) say when a video was found but cannot be played, or could not be downloaded. Play
   the song again to retry a download.
 - A linked video needs *Settings → Connections → Download linked videos*.
-- If the picture is broken or black, turn off *Settings → Appearance → Decode video on the graphics card*.
+- If the picture is broken or black, turn off *Settings → Codecs → Decode video on the graphics card*.
 
 ## The highlight comes too early or too late
 

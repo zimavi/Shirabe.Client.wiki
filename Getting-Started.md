@@ -80,7 +80,8 @@ Shirabe looks, in this order, for:
 3. a link in the song's metadata ([[Metadata Format in Plain Words]]). It is downloaded when you choose Video, and the
    cover stays up until it has arrived.
 
-**Which videos play:** VP8, VP9, AV1 and Theora. Most `.mp4` music videos are H.264, which Shirabe cannot show; a `.webm`
+**Which videos play:** VP8, VP9, AV1 and Theora everywhere. H.264, which most `.mp4` music videos are, and H.265 play on
+Windows and macOS with the system's own decoders (see *Settings → Codecs*); on Linux they show no picture, and a `.webm`
 of the same video usually works. You hear your audio file, never the video's sound, so the video should start where the
 song starts. The speech-bubble button shows the lyrics as a caption over the picture.
 

@@ -41,6 +41,15 @@ so close them to reach everything.)
 - **Exponential volume curve**: finer control at low volumes.
 - **Volume scroll step**: how far one notch of the mouse wheel moves the volume.
 
+## Codecs
+
+- **H.264 and H.265 video** (Windows and macOS): *Use the system's* (the default) plays them with the decoders of your
+  operating system; *Don't play them* leaves them out. Shirabe includes no decoder for either. A change takes effect from
+  the next song.
+- **Decode video on the graphics card** (on by default; Windows and macOS only). Turn it off if a video looks broken.
+- **The lists** say which video and audio formats can be played on this computer, and how to get H.264 or H.265 where
+  they are missing. The system's H.264 decoder plays 8-bit video only.
+
 ## Appearance
 
 - **Theme**: *Dark*, *OLED* (true black, for OLED screens), and any theme of your own (below).
@@ -49,7 +58,6 @@ so close them to reach everything.)
 - **Reduce motion**: turns off fades and slides, including the lyrics scrolling. Use it if animation bothers you.
 - **Background moves to the music**: in immersive mode, the colours behind the song swell with its sound (*Off*, *Subtle*
   or *Lively*).
-- **Decode video on the graphics card** (on by default; Windows and macOS only). Turn it off if a video looks broken.
 - **Christmas mode**: festive colours, snow and quiet sounds, each with its own switch. *Automatic* turns it on from
   1 December to 7 January.
 

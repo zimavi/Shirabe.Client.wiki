@@ -11,6 +11,7 @@ AppSettings                  <- every setting is a property here; saved to setti
 SettingsViewModel            <- the list of pages and the one that is open
     |-- GeneralSettingsViewModel      (a SettingsPageViewModel)
     |-- AudioSettingsViewModel
+    |-- CodecsSettingsViewModel
     |-- AppearanceSettingsViewModel
     |-- LyricsSettingsViewModel
     |-- ShortcutsSettingsViewModel
@@ -132,6 +133,7 @@ Pages =
 [
     new GeneralSettingsViewModel(settings),
     new AudioSettingsViewModel(settings, output, player),
+    new CodecsSettingsViewModel(settings),
     new PlaybackSettingsViewModel(settings),          // <- here
     new AppearanceSettingsViewModel(settings, themes),
     // ... Lyrics, Shortcuts, Connections, About
