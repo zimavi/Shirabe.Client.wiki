@@ -73,8 +73,11 @@ The library remembers where a file *was*. Add the folder again.
 - The switch is in **immersive mode** (press **F**), and only for a song that has a video.
 - A file beside the song needs **exactly the song's name**. On Linux its ending must be in lower case.
 - *Settings → Codecs* lists the formats that play on this computer. H.264 and H.265 (HEVC), which most `.mp4` files are,
-  need the system's decoders: there are none on Linux yet, on Windows H.265 needs Microsoft's "HEVC Video Extensions",
-  and 10-bit H.264 does not play.
+  need decoders from outside Shirabe: on Windows and macOS the system's (on Windows, H.265 needs Microsoft's "HEVC Video
+  Extensions", and 10-bit H.264 does not play with them), on Linux the FFmpeg libraries your distribution installs (6.1
+  or newer; some builds, such as Fedora's `ffmpeg-free`, leave H.264 or H.265 out). On Linux and Windows the page can
+  also use the folder of your own FFmpeg; it says why a folder does not work. Choosing a different folder after one was
+  used needs a restart of Shirabe.
 - The song's details (the *i* button) say when a video was found but cannot be played, or could not be downloaded. Play
   the song again to retry a download.
 - A linked video needs *Settings → Connections → Download linked videos*.

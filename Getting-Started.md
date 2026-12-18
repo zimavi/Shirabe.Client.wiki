@@ -81,8 +81,10 @@ Shirabe looks, in this order, for:
    cover stays up until it has arrived.
 
 **Which videos play:** VP8, VP9, AV1 and Theora everywhere. H.264, which most `.mp4` music videos are, and H.265 play on
-Windows and macOS with the system's own decoders (see *Settings → Codecs*); on Linux they show no picture, and a `.webm`
-of the same video usually works. You hear your audio file, never the video's sound, so the video should start where the
+Windows and macOS with the system's own decoders (see *Settings → Codecs*). On Linux they play with the FFmpeg that is
+installed on your computer, if its build has them. On Linux and Windows you can also choose the folder of your own FFmpeg
+(6.1 or newer) under *Settings → Codecs → H.264 and H.265 video → Use my own FFmpeg*; it takes effect after a restart if
+another FFmpeg was already in use. You hear your audio file, never the video's sound, so the video should start where the
 song starts. The speech-bubble button shows the lyrics as a caption over the picture.
 
 ## Other ways to play something
