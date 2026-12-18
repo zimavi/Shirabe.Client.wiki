@@ -45,23 +45,57 @@ the format's rules are kept and marked, not thrown away.
 
 ## Studio
 
-Click **Studio** in the sidebar. It is a workshop for documents.
+Click **Studio** in the sidebar. It is a workshop for documents: you fill in fields, and Studio writes the file.
 
-- **Open a document...** loads a `.shirabe.json` file and **checks it** against the format. You see what is in it and a list
-  of problems, each with where it is.
+> The form described here comes with the release after 0.7.0-beta.1. Older versions edit the JSON text directly.
+
+### Starting
+
+The **File** button at the top has two entries:
+
 - **New document...** starts one for a song you choose. Pick the layer: personal (empty), or artist/community (filled in from
   the song's tags: title, artist, album).
-- **Edit...** opens the JSON in an editor that checks it as you type. The status line turns red with the reason (and the
-  line and column for broken JSON) and green when it is valid.
+- **Open a document...** loads a `.shirabe.json` file and **checks it** against the format. A file with one document opens
+  straight in the editor. A file with several shows them as a list, each with its problems and an **Edit...** button.
 
-When a document is valid you can:
+### The form
 
-| Button | What it does |
+| Card | What you fill in |
 |---|---|
+| **Basics** | Title and description. |
+| **Credits** | Who did what: a role, the artist's name, a note, an identifier. |
+| **Releases** | Albums or singles: title, date, disc, track. |
+| **Artwork**, **Video**, **Links** | Web addresses (`https://`), with a label. **More** unfolds media type, size, hash and licence. |
+| **Custom fields** | Your own fields: a name, a type, one value or several. |
+| **Document** | The layer, who wrote it, and other identifiers of the recording (ISRC, MusicBrainz). |
+
+- **Add** makes a new entry. The cross removes one. The **...** button, or a right click beside the boxes, moves it up or
+  down, duplicates or removes it.
+- Roles, identifier schemes and licences are drop-down lists. You can also type your own; a role of your own needs a
+  namespace, such as `example.com:theremin`.
+- A problem shows under the entry it is about. The line at the top turns green when the whole document is valid.
+- What the form has no box for, such as a presentation timeline, is kept as it is.
+
+### Advanced
+
+**Advanced** shows the same document as JSON text, checked as you type, with the line and column for broken JSON. **Form**
+takes you back once the text can be read.
+
+### Saving
+
+The **Save** button stays at the bottom of the window. A document can only be saved when it is valid.
+
+| Menu entry | What it does |
+|---|---|
+| **Save** | Writes back to the file you opened. Only there for a file with one document, and it refuses if the file changed in the meantime. |
 | **Save as file...** | Saves it anywhere. |
 | **Save as sidecar** | Writes `<song>.shirabe.json` next to the audio, keeping any other layers already in that file. |
 | **Write into the audio file...** | Puts it into the song's `SHIRABE_METADATA` tag. Asks first. |
 | **Apply to the library...** | Shows a preview in plain sentences, then adds it to the song in your library. |
+
+The last three need a song: use **Choose song...** at the top of the editor.
+
+Studio will not open another document over one with unsaved changes. **Close editor** throws them away without asking.
 
 ### Is writing into the audio file safe?
 

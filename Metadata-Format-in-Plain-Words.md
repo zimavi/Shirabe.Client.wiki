@@ -162,8 +162,8 @@ player does not show timelines yet. (Lyrics are a separate thing that already wo
 
 ## Try it
 
-1. Open Shirabe, go to **Studio**, press **New document...**, pick a song and a layer.
-2. Change the `title`, watch the status line turn green or red as you type.
-3. **Save as sidecar**, rescan, and look at the song's **Properties**: your document is listed there.
+1. Open Shirabe, go to **Studio**, open **File** and choose **New document...**, pick a song and a layer.
+2. Change the title, watch the status line turn green or red as you type.
+3. Under **Save**, choose **Save as sidecar**, rescan, and look at the song's **Properties**: your document is listed there.
 
 More: [[Song Details and Studio]], the exact rules in [[Metadata Standard]], and the reasons in [[Metadata Design Decisions]].

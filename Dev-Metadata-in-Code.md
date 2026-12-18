@@ -65,15 +65,15 @@ The interfaces are in `Shirabe.Core/Metadata`:
 | Where | What |
 |---|---|
 | `Shirabe.Client/ViewModels/PropertiesViewModel.cs` (+ `FieldEditorViewModel`, `FileDocumentViewModel`, `ApplyViewModel`) | The properties panel: your fields, the documents with the song, file tags, export. |
-| `Shirabe.Client/Studio/` | Studio: opening and checking documents, the JSON editor with live validation, choosing a song, applying. |
+| `Shirabe.Client/Studio/` | Studio: opening and checking documents, the form editor (`StudioFormViewModel`, `StudioCustomFields`) over the JSON with live validation, choosing a song, applying. |
 
 Studio is a folder of its own inside the client on purpose, so it could become a separate application later without untangling.
 Everything in it is **local in, local out**: files on this computer; nothing is uploaded.
 
 ## A document's whole life, as an example
 
-1. Studio: *New document...* → `DocumentTemplates.New(...)` → JSON in the editor.
-2. You type → `MetadataDocument.TryParseFile` + `Validate()` on every keystroke → the status line.
+1. Studio: *New document...* → `DocumentTemplates.New(...)` → JSON in the editor, shown as a form.
+2. You type (the form writes into the same JSON) → `MetadataDocument.TryParseFile` + `Validate()` on every keystroke → the status line.
 3. *Save as sidecar* → `IDocumentStore.WriteToFileAsync(id, document, "sidecar")` → `SidecarFile.TryMerge` → temp file, swap →
    `RefreshFromFileAsync` stores the document again.
 4. The songs list next loads → `GetTracksAsync` → `WithDocumentsAsync` → `Resolution.Resolve` → the new title is shown.
