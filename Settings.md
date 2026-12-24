@@ -46,7 +46,9 @@ so close them to reach everything.)
 - **H.264 and H.265 video** (Windows and macOS): *Use the system's* (the default) plays them with the decoders of your
   operating system; *Don't play them* leaves them out. Shirabe includes no decoder for either. A change takes effect from
   the next song.
-- **Decode video on the graphics card** (on by default; Windows and macOS only). Turn it off if a video looks broken.
+- **Decode video on the graphics card** (on by default). Uses less processor where your card can do it. Windows and macOS
+  use it for VP9 and AV1, Windows also for H.264 and H.265 (macOS chooses for itself there). On Linux it applies to H.264
+  and H.265 only, through VAAPI or NVIDIA's NVDEC, if your FFmpeg has them. Turn it off if a video looks broken.
 - **The lists** say which video and audio formats can be played on this computer, and how to get H.264 or H.265 where
   they are missing. The system's H.264 decoder plays 8-bit video only.
 
